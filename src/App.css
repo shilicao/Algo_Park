@@ -681,10 +681,7 @@
     color:#f2f4ff;
     background:rgba(6,14,40,0.9);
 }
-.Input_heading output{
-    color:#fff0b0;
-    font-family:Consolas, monospace;
-}
+
 .control_range {
     display:block;
     width:100%;
@@ -771,7 +768,7 @@
     font-size:10px;
     letter-spacing: 0.06em;
 }
-.details .complex-list {
+.details .complexity-list {
     display:grid;
     gap:2px;
     margin:0;
@@ -1185,9 +1182,6 @@
     border-color:rgba(84,107,157,0.38);
     color:#172344;
     background:rgba(246,248,255,0.95);
-}
-.academy.theme-light .Input_heading output{
-    color:#75520e;
 }
 
 /* bottom panels color override for light theme. */

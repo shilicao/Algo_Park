@@ -9,7 +9,7 @@ type AlgorithmDetails = {
   worst:string;
   average:string;
   spaceComplexity:string;
-  psedocode?:string[]; //? means algorithm can have detail before code. 
+  pseudocode?:string[]; //? means algorithm can have detail before code. 
   tip:string;
 }
 
@@ -36,7 +36,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     worst:"O(n²)",
     average:"O(n²)",
     spaceComplexity:"O(1)",
-    psedocode: [
+    pseudocode: [
       "for i = 0 to n - 1",
       "  for j = 0 to n - i - 2",
       "    if array[j] > array[j + 1]",
@@ -53,7 +53,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     worst:"O(n²)",
     average:"O(n²)",
     spaceComplexity:"O(1)",
-    psedocode: [
+    pseudocode: [
       "for i = 1 to n - 1",
       "  key = array[i]",
       "  j = i - 1",
@@ -72,7 +72,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     worst:"O(nlogn)",
     average:"O(nlogn)",
     spaceComplexity:"O(n)",
-    psedocode: [
+    pseudocode: [
       "mergeSort(array)",
       "  if length(array) <= 1",
       "    return array",
@@ -96,7 +96,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     worst:"O(n²)",
     average:"O(nlogn)",
     spaceComplexity:"O(logn)",
-    psedocode: [
+    pseudocode: [
       "quickSort(array, low, high)",
       "  if low >= high",
       "    return",
@@ -122,7 +122,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     worst:"O(nlogn)",
     average:"O(nlogn)",
     spaceComplexity:"O(1)",
-    psedocode: [
+    pseudocode: [
       "heapSort(array)",
       "  n = length(array)",
       "  for i = floor(n / 2) - 1 down to 0",
@@ -148,7 +148,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     worst:"O(n²)",
     average:"O(n²)",
     spaceComplexity:"O(1)",
-    psedocode: [
+    pseudocode: [
       "for i = 0 to n - 2",
       "  minimum = i",
       "  for j = i + 1 to n - 1",
@@ -167,7 +167,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     worst:"O(n)",
     average:"O(n)",
     spaceComplexity:"O(h)",
-    psedocode: [
+    pseudocode: [
       "preorder(node)",
       "  if node is null",
       "    return",
@@ -183,7 +183,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     worst:"O(n)",
     average:"O(n)",
     spaceComplexity:"O(h)",
-    psedocode: [
+    pseudocode: [
       "inorder(node)",
       "  if node is null",
       "    return",
@@ -199,7 +199,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     worst:"O(n)",
     average:"O(n)",
     spaceComplexity:"O(h)",
-    psedocode: [
+    pseudocode: [
       "postorder(node)",
       "  if node is null",
       "    return",
@@ -215,7 +215,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     worst:"O(n)",
     average:"O(n)",
     spaceComplexity:"O(w)",
-    psedocode: [
+    pseudocode: [
       "levelOrder(root)",
       "  if root is null",
       "    return",
@@ -238,7 +238,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     worst:"O(V + E)",
     average:"O(V + E)",
     spaceComplexity:"O(V)",
-    psedocode: [
+    pseudocode: [
       "bfs(start)",
       "  visited = {start}",
       "  queue = [start]",
@@ -260,7 +260,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     worst:"O(V + E)",
     average:"O(V + E)",
     spaceComplexity:"O(V)",
-    psedocode: [
+    pseudocode: [
       "dfs(node)",
       "  if node is already visited",
       "    return",
@@ -278,7 +278,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     worst:"O((V + E) log V)",
     average:"O((V + E) log V)",
     spaceComplexity:"O(V)",
-    psedocode: [
+    pseudocode: [
       "dijkstra(start)",
       "  distance[start] = 0",
       "  distance[all other nodes] = infinity",
@@ -745,9 +745,9 @@ function App(){
         <section className="bottom-panel pseudocode-card" aria-labelledby="pseudocode-heading">
           <h2 id="pseudocode-heading"><span className="pseudocode-heading-icon" aria-hidden="true">‹/›</span> Pseudocode</h2>
           {/* render details of pesudocode*/}
-          {selectedAlgorithm && details?.psedocode ? (
+          {selectedAlgorithm && details?.pseudocode ? (
             <ol className = "code">
-              {details.psedocode.map((line, index)=>(
+              {details.pseudocode.map((line, index)=>(
                 <li key={`${selectedAlgorithm}-${index}`}>
                   <code>{line}</code>
                 </li>
