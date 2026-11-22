@@ -449,9 +449,6 @@ function App(){
             onClick={() => setActiveTopTab("Quest")}
           >
             Quest
-            {activeTopTab === "Quest" && (
-              <span className="quest-rank">★ Iron · Lv. 01</span>
-            )}
           </button>
         </nav>
         <div className = "rhs-actions">
@@ -476,6 +473,8 @@ function App(){
         </div>
       </header> 
 
+      {activeTopTab === "Training" ? (
+        <>
       {/* middle sction layouts */}
       <section className = "center-layouts" aria-label = "Algorithm workspace">
         <aside className = "middle algorithm-selection">
@@ -772,6 +771,13 @@ function App(){
           <span className="tip-orb" aria-hidden="true">✦</span>
         </aside>
       </section>
+        </>
+      ) : (
+        <section className="quest-placeholder" aria-label="Quest section">
+          <h1>Quest</h1>
+          <p>The temporary holder.</p>
+        </section>
+      )}
     </main>
   )
 }
