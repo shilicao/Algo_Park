@@ -1,3 +1,5 @@
+import "./Quest.css"
+
 export default function Quest() {
   return (
     <section className="quest-page" aria-label="Quest campaign">

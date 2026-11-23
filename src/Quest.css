@@ -1,0 +1,135 @@
+.quest-page {
+  color: #eef0ff;
+}
+
+.quest-heading {
+  margin-bottom: 16px;
+}
+
+.quest-heading p:first-child {
+  color: #58d9ff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.quest-heading h1 {
+  margin: 5px 0;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.quest-heading p:last-child {
+  color: #bdc8ee;
+}
+
+.quest-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.85fr);
+  gap: 14px;
+}
+
+.quest-map,
+.quest-deck {
+  min-width: 0;
+  min-height: 360px;
+  padding: 18px;
+  border: 1px solid rgba(145, 163, 219, 0.3);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(72, 99, 184, 0.2), transparent 55%),
+    rgba(7, 14, 38, 0.86);
+}
+
+.quest-map {
+  position: relative;
+  overflow: hidden;
+}
+
+.map_heading {
+  position: relative;
+  z-index: 1;
+}
+
+.map_heading span {
+  color: #58d9ff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.map_heading h2 {
+  margin: 5px 0;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.quest-route {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quest-route::before {
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 18px;
+  border-left: 2px dashed rgba(245, 202, 115, 0.45);
+  content: "";
+}
+
+.quest-stop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #c1c8e2;
+}
+
+.quest-stop:nth-child(even) {
+  margin-left: 38px;
+}
+
+.quest-stop-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border: 1px solid rgba(145, 163, 219, 0.4);
+  border-radius: 50%;
+  background: #111a39;
+}
+
+.quest-stop.is-complete .quest-stop-icon {
+  color: #58d9ff;
+}
+
+.quest-stop.is-current {
+  color: #fff0c2;
+  font-weight: 700;
+}
+
+.quest-stop.is-current .quest-stop-icon {
+  border-color: #f5ca73;
+  color: #f5ca73;
+  box-shadow: 0 0 16px rgba(245, 202, 115, 0.35);
+}
+
+.quest-stop.is-locked {
+  opacity: 0.55;
+}
+
+.quest-deck {
+  color: #c1c8e2;
+}
+
+@media (max-width: 700px) {
+  .quest-layout {
+    grid-template-columns: 1fr;
+  }
+}
