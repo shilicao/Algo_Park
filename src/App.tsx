@@ -1,4 +1,5 @@
 import "./App.css";
+import Quest from "./Quest";
 import { useEffect, useState } from "react";
 import { MapVisualizer, TreeVisualizer } from "./AlgorithmVisualizers";
 import { createAnimationFrames, type AlgorithmCategory, type AnimationFrame } from "./animation";
@@ -773,10 +774,7 @@ function App(){
       </section>
         </>
       ) : (
-        <section className="quest-placeholder" aria-label="Quest section">
-          <h1>Quest</h1>
-          <p>The temporary holder.</p>
-        </section>
+        <Quest />
       )}
     </main>
   )
