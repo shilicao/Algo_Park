@@ -159,6 +159,11 @@
   border: 1px solid rgba(145, 163, 219, 0.25);
   border-radius: 10px;
   background: rgba(20, 30, 63, 0.78);
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .quest-card.is-selected {
@@ -230,6 +235,7 @@
 
 .quest-deck > button:hover {
   filter: brightness(1.12);
+  transform: translateY(-2px);
 }
 
 .quest-deck > button:focus-visible {

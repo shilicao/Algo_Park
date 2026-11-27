@@ -1,6 +1,52 @@
 import "./Quest.css"
+import { useState } from "react";
+
+const questCards = [
+  {
+    id: "patient-pass",
+    title: "The Patient Pass",
+    algorithm: "Bubble Sort",
+    difficulty: "Rank Trial",
+    icon: "⚔",
+    goal: "Sort 8 values using neighboring comparisons.",
+  },
+  {
+    id: "nearly-sorted",
+    title: "Nearly Sorted",
+    algorithm: "Insertion Sort",
+    difficulty: "Easy",
+    icon: "↕",
+    goal: "Insert each value into its correct position.",
+  },
+  {
+    id: "reverse-route",
+    title: "Reverse Route",
+    algorithm: "Selection Sort",
+    difficulty: "Medium",
+    icon: "⟲",
+    goal: "Find the minimum value in each unsorted section.",
+  },
+];
 
 export default function Quest() {
+  const [selectedQuestId, setSelectedQuestId] = useState("patient-pass");
+  const [questStarted, setQuestStarted] = useState(false);
+
+  const selectedQuest = questCards.find((quest) => quest.id === selectedQuestId) ?? questCards[0];
+  if (questStarted) {
+    return (
+      <section className="quest-page" aria-label="Active quest">
+        <button type="button" onClick={() => setQuestStarted(false)}>
+          ← Back to Adventure Map
+        </button>
+
+        <p>ACTIVE QUEST · {selectedQuest.algorithm}</p>
+        <h1>{selectedQuest.title}</h1>
+        <p>{selectedQuest.goal}</p>
+
+      </section>
+    );
+  }
   return (
     <section className="quest-page" aria-label="Quest campaign">
       <header className="quest-heading">
@@ -39,33 +85,29 @@ export default function Quest() {
           <h2>Sorting Combat</h2>
           <p>Choose a challenge for this location.</p>
 
-          <article className ="quest-card selected">
-            <span aria-hidden = "true">⚔</span>
-            <div>
-              <h3>The Patient Pass</h3>
-              <p>Bubble Sort · Rank Trial</p>
-            </div>
-            <span>SELECTED</span>
-          </article>
-
-          <article className="quest-card">
-            <span aria-hidden="true">↕</span>
-            <div>
-              <h3>Nearly Sorted</h3>
-              <p>Insertion Sort · Easy</p>
-            </div>
-          </article>
-
-          <article className="quest-card">
-            <span aria-hidden="true">⟲</span>
-            <div>
-              <h3>Reverse Route</h3>
-              <p>Selection Sort · Medium</p>
-            </div>
-          </article>
+          {questCards.map((quest) => (
+            <button
+              className={`quest-card ${
+                selectedQuestId === quest.id ? "is-selected" : ""
+              }`}
+              key={quest.id}
+              type="button"
+              aria-pressed={selectedQuestId === quest.id}
+              onClick={() => setSelectedQuestId(quest.id)}
+            >
+              <span aria-hidden="true">{quest.icon}</span>
+              <div>
+                <h3>{quest.title}</h3>
+                <p>{quest.algorithm} · {quest.difficulty}</p>
+              </div>
+              {selectedQuestId === quest.id && <span>SELECTED</span>}
+            </button>))
+          }
 
           <p>Reward: Claim up the rank</p>
-          <button type="button">Start Quest →</button>
+          <button type="button" onClick={() => setQuestStarted(true)}>
+            Start Quest →
+          </button>
         </aside>  
       </div>
     </section>
