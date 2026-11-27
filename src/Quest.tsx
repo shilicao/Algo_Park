@@ -1,6 +1,7 @@
 import "./Quest.css"
 import { useState } from "react";
 
+//for testig purpose.
 const questCards = [
   {
     id: "patient-pass",
@@ -27,6 +28,7 @@ const questCards = [
     goal: "Find the minimum value in each unsorted section.",
   },
 ];
+const testValues = [42,26,68,35,54,82,48,30];
 
 export default function Quest() {
   const [selectedQuestId, setSelectedQuestId] = useState("patient-pass");
@@ -40,10 +42,40 @@ export default function Quest() {
           ← Back to Adventure Map
         </button>
 
-        <p>ACTIVE QUEST · {selectedQuest.algorithm}</p>
-        <h1>{selectedQuest.title}</h1>
-        <p>{selectedQuest.goal}</p>
+        <header className = "quest-heading">
+          <p>Quest in progress · {selectedQuest.algorithm}</p>
+          <h1>{selectedQuest.title}</h1>
+          <p>{selectedQuest.goal}</p>
+        </header>
 
+        <div className = "quest-layout">
+          <section className = "quest-arena" aria-label ="CHALLENGES">
+            <h2>Make A Move</h2>
+            <div className = "quest-bars">
+              {testValues.map((value, index) => (
+              <div
+                className={`quest-bar ${index < 2 ? "is-comparing" : ""}`}
+                key={index}
+                style={{ height: `${value}%` }}
+              >
+                <span>{value}</span>
+              </div>
+            ))}
+            </div>
+          </section>
+
+          <aside className = "quest-objects">
+             <h2>Mission</h2>
+             <p>{selectedQuest.goal}</p>
+             <h3>Rank Reward</h3>
+             <p>Complete the rank trial to reach Challenger!</p> 
+          </aside>
+        </div>
+
+        <aside className = "quest-tip">
+          <strong>TIP</strong>
+          <p>Compare neighboring values and move the larger one toward the end.</p>
+        </aside>
       </section>
     );
   }
