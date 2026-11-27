@@ -222,7 +222,7 @@
   font-weight: 700;
 }
 
-.quest-deck > button {
+.quest-deck > button:not(.quest-card) {
   min-height: 40px;
   border: 1px solid rgba(255, 218, 132, 0.7);
   border-radius: 9px;
@@ -233,14 +233,26 @@
   cursor: pointer;
 }
 
-.quest-deck > button:hover {
+.quest-deck > button:not(.quest-card):hover:not(:disabled) {
   filter: brightness(1.12);
   transform: translateY(-2px);
 }
 
-.quest-deck > button:focus-visible {
+.quest-deck > button:not(.quest-card):focus-visible {
   outline: 2px solid #58d9ff;
   outline-offset: 3px;
+}
+
+.quest-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.quest-deck > button:not(.quest-card):disabled {
+  border-color: rgba(145, 163, 219, 0.25);
+  color: #9aa7cb;
+  background: rgba(30, 40, 72, 0.7);
+  cursor: not-allowed;
 }
 
 /* active quest challenges panel */
@@ -356,6 +368,208 @@
   outline: 2px solid #58d9ff;
   outline-offset: 3px;
 }
+
+/* Progress and controls for the active Bubble Sort challenge. */
+.quest-run-progress {
+  margin: 0 0 14px;
+}
+
+.quest-run-progress-label {
+  display: flex;
+  justify-content: space-between;
+  color: #bdc8ee;
+  font-size: 0.7rem;
+}
+
+.quest-run-progress-track {
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(129, 151, 204, 0.22);
+}
+
+.quest-run-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #58d9ff, #f5ca73);
+  transition: width 180ms ease;
+}
+
+.quest-arena-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.quest-arena-heading h2 {
+  margin-bottom: 14px;
+}
+
+.quest-arena-heading > span {
+  color: #f5ca73;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.quest-bars-baseline {
+  position: absolute;
+  right: 10px;
+  bottom: 17px;
+  left: 10px;
+  height: 1px;
+  background: #58d9ff;
+  box-shadow: 0 0 9px rgba(86, 214, 255, 0.6);
+}
+
+.quest-bar.is-sorted {
+  border-color: rgba(101, 238, 196, 0.9);
+  background: linear-gradient(180deg, #6ef0c5, #148b9d);
+  box-shadow: 0 0 13px rgba(73, 223, 188, 0.3);
+}
+
+.quest-pair-prompt {
+  margin: 12px 0 0;
+  color: #cbd5f4;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.quest-pair-prompt strong {
+  color: #f5ca73;
+}
+
+.quest-answer-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.quest-answer-buttons button,
+.quest-restart-button {
+  min-height: 39px;
+  padding: 0 13px;
+  border: 1px solid rgba(145, 163, 219, 0.3);
+  border-radius: 8px;
+  color: #dce4ff;
+  background: rgba(20, 30, 63, 0.9);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quest-answer-buttons button:first-child,
+.quest-restart-button {
+  border-color: rgba(245, 202, 115, 0.65);
+  color: #fff0c2;
+  background: linear-gradient(#876329, #59411f);
+}
+
+.quest-answer-buttons button:hover:not(:disabled),
+.quest-restart-button:hover {
+  filter: brightness(1.12);
+}
+
+.quest-answer-buttons button:focus-visible,
+.quest-restart-button:focus-visible {
+  outline: 2px solid #58d9ff;
+  outline-offset: 3px;
+}
+
+.quest-feedback {
+  min-height: 1.3em;
+  margin: 9px 0 0;
+  color: #74e5c5;
+  font-size: 0.73rem;
+  line-height: 1.4;
+}
+
+.quest-feedback.is-error {
+  color: #ffb4a7;
+}
+
+.quest-objectives {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+  padding-left: 20px;
+  color: #bdc8ee;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.quest-objectives .is-progress {
+  color: #f5ca73;
+}
+
+.quest-objectives .is-done {
+  color: #70e8c3;
+}
+
+.quest-run-stats {
+  display: grid;
+  gap: 8px;
+  padding: 11px 0;
+  border-top: 1px solid rgba(123, 147, 206, 0.2);
+  color: #bdc8ee;
+  font-size: 0.72rem;
+}
+
+.quest-run-stats span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.quest-run-stats strong {
+  color: #f4f6ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.quest-rank-reward {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding: 12px;
+  border: 1px solid rgba(245, 202, 115, 0.3);
+  border-radius: 9px;
+  background: rgba(96, 68, 31, 0.17);
+}
+
+.quest-rank-reward span {
+  color: #bdc8ee;
+  font-size: 0.59rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.quest-rank-reward strong {
+  color: #f5ca73;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.quest-rank-reward small {
+  color: #bdc8ee;
+  font-size: 0.67rem;
+}
+
+.quest-rank-reward.is-earned {
+  border-color: rgba(112, 232, 195, 0.5);
+  background: rgba(27, 111, 94, 0.18);
+}
+
+.quest-rank-reward.is-earned strong {
+  color: #70e8c3;
+}
+
+.quest-restart-button {
+  width: 100%;
+  margin-top: 10px;
+}
 @media (max-width: 700px) {
   .quest-deck {
     min-height: 360px;
@@ -383,4 +597,44 @@
 .academy.theme-light .quest-objects p,
 .academy.theme-light .quest-tip p {
   color:#34415d;
+}
+
+
+.academy.theme-light .quest-arena h2,
+.academy.theme-light .quest-objects h2 {
+  color: #172344;
+}
+
+.academy.theme-light .quest-arena-heading > span,
+.academy.theme-light .quest-pair-prompt strong,
+.academy.theme-light .quest-objects h3 {
+  color: #805510;
+}
+
+.academy.theme-light .quest-pair-prompt,
+.academy.theme-light .quest-run-progress-label,
+.academy.theme-light .quest-objectives,
+.academy.theme-light .quest-run-stats,
+.academy.theme-light .quest-rank-reward span,
+.academy.theme-light .quest-rank-reward small {
+  color: #34415d;
+}
+
+.academy.theme-light .quest-run-stats strong {
+  color: #263657;
+}
+
+.academy.theme-light .quest-feedback {
+  color: #126b53;
+}
+
+.academy.theme-light .quest-feedback.is-error {
+  color: #a6332b;
+}
+
+.academy.theme-light .quest-answer-buttons button:not(:first-child),
+.academy.theme-light .quest-back-button {
+  border-color: rgba(84, 107, 157, 0.34);
+  color: #263657;
+  background: rgba(215, 226, 250, 0.96);
 }
