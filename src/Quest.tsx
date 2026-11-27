@@ -29,7 +29,7 @@ const questCards: QuestCard[] = [
     difficulty: "Medium",
     icon: "↕",
     goal: "Insert each value into its correct position.",
-    available: false,
+    available: true,
   },
   {
     id: "reverse-route",
@@ -48,6 +48,25 @@ const MIN = 1;
 const MAX = 100;
 //calculate how many comparsion is there for selected algorithm
 const totalComparisons = (ARRAY_SIZE * (ARRAY_SIZE - 1)) / 2;
+
+// Insertion Sort makes one insertion per key, plus one move per shifted value.
+function countInsertionMoves(input: number[]): number {
+  let moves = 0;
+
+  for (let index = 1; index < input.length; index++) {
+    const key = input[index];
+    let previous = index - 1;
+
+    while (previous >= 0 && input[previous] > key) {
+      moves++;
+      previous--;
+    }
+
+    moves++; // Place the key in its correct position.
+  }
+
+  return moves;
+}
 
 //for bubble sort challenge
 function RandomNumber():number[] {
@@ -74,7 +93,7 @@ function Reversed():number[]{
 
 type Answer = "swap" | "keep";
 
-//main function!
+//**************************/ main function!******************
 export default function Quest() {
   const [selectedQuestId, setSelectedQuestId] = useState("patient-pass");
   const [questStarted, setQuestStarted] = useState(false);
@@ -85,13 +104,31 @@ export default function Quest() {
   const [mistakes, setMistakes] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const [insertionIndex, setInsertionIndex] = useState(1);
+  const [checkIndex, setCheckIndex] = useState(0);
+  const [key, setKey] = useState<number |null>(null);
+  const [insertionMoveTotal, setInsertionMoveTotal] = useState(0);
 
   const selectedQuest =
     questCards.find((quest) => quest.id === selectedQuestId) ?? questCards[0];
 
-  // Starting/restarting restores the same sample array and resets quest progress.
+  // Starting/restarting creates a fresh challenge array and resets quest progress.
   const startQuest = () => {
-    setValues(RandomNumber());
+    //the following variable chooses array for selected algorithm
+    const NEXT = selectedQuestId === "nearly-sorted" ?
+    NearlySorted():selectedQuestId === "reverse-route"?
+    Reversed():RandomNumber();
+    setValues(NEXT);
+
+    //nearly sorted area
+    if (selectedQuestId === "nearly-sorted")
+    {
+      setInsertionIndex(1);
+      setCheckIndex(0);
+      setKey(NEXT[1]);
+      setInsertionMoveTotal(countInsertionMoves(NEXT));
+    }
+    //resetting. 
     setPassIndex(0);
     setPairIndex(0);
     setCorrectMoves(0);
@@ -151,11 +188,61 @@ export default function Quest() {
     }
   };
 
+  //Insertion sort area: shifts a larger value to the right, and keep the key where it belongs.
+  const answerInsertion = (answer: "shift" | "insert") => {
+    if (isComplete || key === null)
+    {
+      return;
+    }
+
+    const needShift = checkIndex >= 0 && values[checkIndex]>key;
+    const expectedSolution = needShift ? "shift" : "insert";
+
+    if (answer !== expectedSolution)
+    {
+      setMistakes((count)=> count + 1);
+      setFeedback(needShift ? `${values[checkIndex]}is greater than ${key}.Shift it right and try again.`:
+        `The key belongs here. Insert and try again.`,
+      );
+      return;
+    }
+    const nextNum = [...values];
+    if (needShift)
+    {
+      nextNum[checkIndex + 1]=nextNum[checkIndex];
+      setValues(nextNum);
+      setCheckIndex(checkIndex - 1);
+      setCorrectMoves((count)=>count + 1);
+      setFeedback(`Correct. Shifted ${nextNum[checkIndex + 1]} one place right.`);
+      return;
+    }
+
+    //place the held key after the last value that is <=.
+    nextNum[checkIndex + 1] = key;
+    setValues(nextNum);
+    setCorrectMoves((count)=>count + 1);
+    const nextInsertion = insertionIndex + 1;
+    if (nextInsertion >= nextNum.length)
+    {
+      setIsComplete(true);
+      setFeedback("Correct. Every value is now in order!");
+      return;
+    }
+    setInsertionIndex(nextInsertion);
+    setCheckIndex(nextInsertion - 1);
+    setKey(nextNum[nextInsertion]);
+    setFeedback(`Inserted ${key}. Now place the next key.`);
+  };
+
   if (questStarted) {
-    const progress = Math.round((correctMoves / totalComparisons) * 100);
+    const isInsertionQuest = selectedQuestId === "nearly-sorted";
+    const totalMoves = isInsertionQuest ? insertionMoveTotal : totalComparisons;
+    const progress = totalMoves > 0
+      ? Math.round((correctMoves / totalMoves) * 100)
+      : 0;
 
     return (
-      <section className="quest-page quest-run" aria-label="Active Bubble Sort quest">
+      <section className="quest-page quest-run" aria-label={`Active ${selectedQuest.algorithm} quest`}>
         <button
           className="quest-back-button"
           type="button"
@@ -170,9 +257,9 @@ export default function Quest() {
           <p>{selectedQuest.goal}</p>
         </header>
 
-        <div className="quest-run-progress" aria-label={`${correctMoves} of ${totalComparisons} comparisons completed`}>
+        <div className="quest-run-progress" aria-label={`${correctMoves} of ${totalMoves} moves completed`}>
           <div className="quest-run-progress-label">
-            <span>{isComplete ? "Challenge complete" : `Comparison ${correctMoves + 1} of ${totalComparisons}`}</span>
+            <span>{isComplete ? "Challenge complete" : `Move ${correctMoves + 1} of ${totalMoves}`}</span>
             <span>{progress}%</span>
           </div>
           <div className="quest-run-progress-track">
@@ -181,18 +268,27 @@ export default function Quest() {
         </div>
 
         <div className="quest-layout">
-          <section className="quest-arena" aria-label="Bubble Sort challenge arena">
+          <section className="quest-arena" aria-label={`${selectedQuest.algorithm} challenge arena`}>
             <div className="quest-arena-heading">
               <h2>{isComplete ? "Outpost supplies sorted!" : "Make a Move"}</h2>
-              <span>{isComplete ? "QUEST CLEARED" : `PASS ${passIndex + 1}`}</span>
+              <span>{isComplete
+                ? "QUEST CLEARED"
+                : isInsertionQuest
+                  ? `KEY ${insertionIndex} OF ${values.length - 1}`
+                  : `PASS ${passIndex + 1}`}</span>
             </div>
 
             <div className="quest-bars" aria-label={`Array values: ${values.join(", ")}`}>
               {values.map((value, index) => {
-                const isComparing =
-                  !isComplete && (index === pairIndex || index === pairIndex + 1);
-                const isSorted = isComplete || index >= values.length - passIndex;
-
+                const isComparing = !isComplete && (isInsertionQuest ? 
+                  index === checkIndex || index === insertionIndex :
+                  index === pairIndex || index === pairIndex + 1
+                );
+                const isSorted = isComplete || (
+                  isInsertionQuest
+                    ? index < insertionIndex
+                    : index >= values.length - passIndex
+                );
                 return (
                   <div
                     className={`quest-bar ${isComparing ? "is-comparing" : ""} ${isSorted ? "is-sorted" : ""}`}
@@ -206,7 +302,28 @@ export default function Quest() {
               <span className="quest-bars-baseline" aria-hidden="true" />
             </div>
 
-            {!isComplete && (
+            {!isComplete && (isInsertionQuest ? (
+              <>
+                <p className="quest-pair-prompt">
+                  {checkIndex < 0
+                    ? <>The key <strong>{key}</strong> has reached the front. Insert it here.</>
+                    : <>Compare <strong>{values[checkIndex]}</strong> with the held key <strong>{key}</strong>.</>}
+                </p>
+
+                <div className="quest-answer-buttons" role="group" aria-label="Choose the Insertion Sort move">
+                  <button
+                    type="button"
+                    disabled={checkIndex < 0}
+                    onClick={() => answerInsertion("shift")}
+                  >
+                    Shift left value right
+                  </button>
+                  <button type="button" onClick={() => answerInsertion("insert")}>
+                    Insert key here
+                  </button>
+                </div>
+              </>
+            ) : (
               <>
                 <p className="quest-pair-prompt">
                   Compare <strong>{values[pairIndex]}</strong> and <strong>{values[pairIndex + 1]}</strong>.
@@ -217,12 +334,13 @@ export default function Quest() {
                   <button type="button" onClick={() => answerPair("keep")}>Keep their order</button>
                 </div>
               </>
-            )}
-
+            ))}
             <p className={`quest-feedback ${feedback.includes("Try again") ? "is-error" : ""}`} role="status" aria-live="polite">
               {isComplete
-                ? "Excellent work! You completed every Bubble Sort comparison."
-                : feedback || "Choose whether this neighboring pair should swap."}
+                ? `Excellent work! You completed every ${selectedQuest.algorithm} move.`
+                : feedback || (isInsertionQuest
+                  ? "Choose whether to shift the value or insert the held key."
+                  : "Choose whether this neighboring pair should swap.")}
             </p>
           </section>
 
@@ -231,7 +349,7 @@ export default function Quest() {
             <p>{selectedQuest.goal}</p>
             <ul className="quest-objectives">
               <li className={isComplete ? "is-done" : correctMoves > 0 ? "is-progress" : ""}>
-                Make the correct move for every pair.
+                Make the correct move at each step.
               </li>
               <li className={isComplete ? "is-done" : ""}>Finish with the values in ascending order.</li>
             </ul>
@@ -254,7 +372,9 @@ export default function Quest() {
 
         <aside className="quest-tip">
           <strong>TIP</strong>
-          <p>Bubble Sort compares neighbors. If the left value is larger, swap the pair.</p>
+          <p>{isInsertionQuest
+            ? "Insertion Sort grows a sorted section one value at a time. Shift larger values right, then insert the held key."
+            : "Bubble Sort compares neighbors. If the left value is larger, swap the pair."}</p>
         </aside>
       </section>
     );
