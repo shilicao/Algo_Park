@@ -49,7 +49,8 @@ const MAX = 100;
 //calculate how many comparsion is there for selected algorithm
 const totalComparisons = (ARRAY_SIZE * (ARRAY_SIZE - 1)) / 2;
 
-function randomNumber():number[] {
+//for bubble sort challenge
+function RandomNumber():number[] {
   const random = new Set<number>();
   while (random.size < ARRAY_SIZE)
   {
@@ -57,6 +58,18 @@ function randomNumber():number[] {
     random.add(value);
   }
   return [...random];
+}
+//for insertion sort challenge
+function NearlySorted():number[] {
+  const num = RandomNumber().sort((a,b)=>a - b);
+  //swap one neighboring pair
+  const index = Math.floor(Math.random()*(num.length - 1));
+  [num[index], num[index + 1]] = [num[index + 1], num[index]];
+  return num;
+}
+//for selection sort challenge
+function Reversed():number[]{
+  return RandomNumber().sort((a,b)=> b-a);
 }
 
 type Answer = "swap" | "keep";
@@ -78,7 +91,7 @@ export default function Quest() {
 
   // Starting/restarting restores the same sample array and resets quest progress.
   const startQuest = () => {
-    setValues(randomNumber());
+    setValues(RandomNumber());
     setPassIndex(0);
     setPairIndex(0);
     setCorrectMoves(0);
