@@ -125,10 +125,122 @@
 }
 
 .quest-deck {
-  color: #c1c8e2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quest-deck > p:first-child {
+  margin: 0;
+  color: #58d9ff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.quest-deck h2 {
+  margin: 0;
+  color: #eef0ff;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.quest-deck > p:nth-of-type(2) {
+  margin: -5px 0 4px;
+  color: #bdc8ee;
+  font-size: 0.8rem;
+}
+
+.quest-card {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid rgba(145, 163, 219, 0.25);
+  border-radius: 10px;
+  background: rgba(20, 30, 63, 0.78);
+}
+
+.quest-card.is-selected {
+  border-color: rgba(245, 202, 115, 0.75);
+  background: linear-gradient(
+    110deg,
+    rgba(102, 75, 39, 0.45),
+    rgba(24, 29, 57, 0.98)
+  );
+  box-shadow: inset 0 0 0 1px rgba(245, 202, 115, 0.1);
+}
+
+.quest-card > span:first-child {
+  display: grid;
+  width: 36px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(145, 163, 219, 0.3);
+  border-radius: 8px;
+  color: #bdc8ee;
+  font-size: 1.1rem;
+}
+
+.quest-card.is-selected > span:first-child {
+  border-color: rgba(245, 202, 115, 0.45);
+  color: #f5ca73;
+}
+
+.quest-card > div {
+  min-width: 0;
+}
+
+.quest-card h3 {
+  margin: 0;
+  color: #eef0ff;
+  font-size: 0.82rem;
+}
+
+.quest-card div p {
+  margin: 4px 0 0;
+  color: #aebbdc;
+  font-size: 0.68rem;
+}
+
+.quest-card.selected > span:last-child {
+  color: #f5ca73;
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+
+.quest-deck > p:last-of-type {
+  margin: auto 0 0;
+  padding-top: 12px;
+  color: #f5ca73;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.quest-deck > button {
+  min-height: 40px;
+  border: 1px solid rgba(255, 218, 132, 0.7);
+  border-radius: 9px;
+  color: #fff2d0;
+  background: linear-gradient(#96702e, #65471f);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quest-deck > button:hover {
+  filter: brightness(1.12);
+}
+
+.quest-deck > button:focus-visible {
+  outline: 2px solid #58d9ff;
+  outline-offset: 3px;
 }
 
 @media (max-width: 700px) {
+  .quest-deck {
+    min-height: 360px;
+  }
   .quest-layout {
     grid-template-columns: 1fr;
   }

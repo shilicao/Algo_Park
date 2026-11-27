@@ -22,7 +22,7 @@ export default function Quest() {
                 </li>
                 <li className="quest-stop is-current">
                     <span className="quest-stop-icon">⚔</span>
-                    <span>Sorting Outpost</span>
+                    <span>Sorting Combat</span>
                 </li>
                 <li className="quest-stop is-locked">
                     <span className="quest-stop-icon">♧</span>
@@ -34,7 +34,39 @@ export default function Quest() {
                 </li>
             </ol>
         </section>
-        <aside className="quest-deck">Quest cards go here</aside>
+        <aside className="quest-deck" aria-label="Challenges">
+          <p>QUEST DECK * 3</p>
+          <h2>Sorting Combat</h2>
+          <p>Choose a challenge for this location.</p>
+
+          <article className ="quest-card selected">
+            <span aria-hidden = "true">⚔</span>
+            <div>
+              <h3>The Patient Pass</h3>
+              <p>Bubble Sort · Rank Trial</p>
+            </div>
+            <span>SELECTED</span>
+          </article>
+
+          <article className="quest-card">
+            <span aria-hidden="true">↕</span>
+            <div>
+              <h3>Nearly Sorted</h3>
+              <p>Insertion Sort · Easy</p>
+            </div>
+          </article>
+
+          <article className="quest-card">
+            <span aria-hidden="true">⟲</span>
+            <div>
+              <h3>Reverse Route</h3>
+              <p>Selection Sort · Medium</p>
+            </div>
+          </article>
+
+          <p>Reward: Claim up the rank</p>
+          <button type="button">Start Quest →</button>
+        </aside>  
       </div>
     </section>
   );
