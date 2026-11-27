@@ -11,7 +11,7 @@ type QuestCard = {
   available: boolean;
 };
 
-// The first quest is playable now; the other cards are placeholders for later.
+// Available challenges can be selected from the Sorting Combat deck.
 const questCards: QuestCard[] = [
   {
     id: "patient-pass",
@@ -38,7 +38,7 @@ const questCards: QuestCard[] = [
     difficulty: "Difficult",
     icon: "⟲",
     goal: "Find the minimum value in each unsorted section.",
-    available: false,
+    available: true,
   },
 ];
 
@@ -95,7 +95,8 @@ type Answer = "swap" | "keep";
 
 //**************************/ main function!******************
 export default function Quest() {
-  const [selectedQuestId, setSelectedQuestId] = useState("patient-pass");
+  // Start with no challenge selected so players choose their own quest.
+  const [selectedQuestId, setSelectedQuestId] = useState<string | null>(null);
   const [questStarted, setQuestStarted] = useState(false);
   const [values, setValues] = useState<number[]>([]); //starts with empty bars
   const [passIndex, setPassIndex] = useState(0);
@@ -109,11 +110,13 @@ export default function Quest() {
   const [key, setKey] = useState<number |null>(null);
   const [insertionMoveTotal, setInsertionMoveTotal] = useState(0);
 
-  const selectedQuest =
-    questCards.find((quest) => quest.id === selectedQuestId) ?? questCards[0];
+  const selectedQuest = questCards.find((quest) => quest.id === selectedQuestId) ?? null;
 
   // Starting/restarting creates a fresh challenge array and resets quest progress.
   const startQuest = () => {
+    // A quest can only begin after the player selects an available card.
+    if (!selectedQuestId || !selectedQuest?.available) return;
+
     //the following variable chooses array for selected algorithm
     const NEXT = selectedQuestId === "nearly-sorted" ?
     NearlySorted():selectedQuestId === "reverse-route"?
@@ -234,7 +237,7 @@ export default function Quest() {
     setFeedback(`Inserted ${key}. Now place the next key.`);
   };
 
-  if (questStarted) {
+  if (questStarted && selectedQuest) {
     const isInsertionQuest = selectedQuestId === "nearly-sorted";
     const totalMoves = isInsertionQuest ? insertionMoveTotal : totalComparisons;
     const progress = totalMoves > 0
@@ -254,7 +257,6 @@ export default function Quest() {
         <header className="quest-heading">
           <p>Quest in progress · {selectedQuest.algorithm}</p>
           <h1>{selectedQuest.title}</h1>
-          <p>{selectedQuest.goal}</p>
         </header>
 
         <div className="quest-run-progress" aria-label={`${correctMoves} of ${totalMoves} moves completed`}>
@@ -438,9 +440,21 @@ export default function Quest() {
             </button>
           ))}
 
-          <p>{selectedQuest.available ? "Reward: Challenger rank" : "More quests coming soon"}</p>
-          <button type="button" disabled={!selectedQuest.available} onClick={startQuest}>
-            {selectedQuest.available ? "Start Quest →" : "Coming Soon"}
+          <p>{selectedQuest
+            ? selectedQuest.available
+              ? "Reward: Challenger rank"
+              : "More quests coming soon"
+            : "Select a challenge to continue."}</p>
+          <button
+            type="button"
+            disabled={!selectedQuest?.available}
+            onClick={startQuest}
+          >
+            {selectedQuest?.available
+              ? "Start Quest →"
+              : selectedQuest
+                ? "Coming Soon"
+                : "Select a Challenge"}
           </button>
         </aside>
       </div>
