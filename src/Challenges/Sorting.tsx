@@ -1,7 +1,6 @@
 import { useState } from "react";
 import "./Quest.css";
 
-// Quest owns navigation; Sorting owns the current run and its answer handlers.
 type SortingProps = {
   selectedQuest: {
     id: string;
@@ -12,14 +11,12 @@ type SortingProps = {
   onBack: () => void;
 };
 
-// randomized values for quest array list.
 const ARRAY_SIZE = 8;
 const MIN = 1;
 const MAX = 100;
-//calculate how many comparsion is there for selected algorithm
 const totalComparisons = (ARRAY_SIZE * (ARRAY_SIZE - 1)) / 2;
 
-// Insertion Sort makes one insertion per key, plus one move per shifted value.
+// Count shifts and key placements as separate moves.
 function countInsertionMoves(input: number[]): number {
   let moves = 0;
 
@@ -32,14 +29,13 @@ function countInsertionMoves(input: number[]): number {
       previous--;
     }
 
-    moves++; // Place the key in its correct position.
+    moves++;
   }
 
   return moves;
 }
 
-//for bubble sort challenge
-function RandomNumber():number[] {
+function createRandomValues(): number[] {
   const random = new Set<number>();
   while (random.size < ARRAY_SIZE)
   {
@@ -48,34 +44,31 @@ function RandomNumber():number[] {
   }
   return [...random];
 }
-//for insertion sort challenge
-function NearlySorted():number[] {
-  const num = RandomNumber().sort((a,b)=>a - b);
-  //swap one neighboring pair
+function createNearlySortedValues(): number[] {
+  const num = createRandomValues().sort((a,b)=>a - b);
+  // One swapped pair makes this a nearly sorted challenge.
   const index = Math.floor(Math.random()*(num.length - 1));
   [num[index], num[index + 1]] = [num[index + 1], num[index]];
   return num;
 }
-//for selection sort challenge
-function Reversed():number[]{
-  return RandomNumber().sort((a,b)=> b-a);
+function createReversedValues(): number[] {
+  return createRandomValues().sort((a,b)=> b-a);
 }
 
 type Answer = "swap" | "keep";
 
-// Both a new run and Play Again use the same array-generation rules.
 function createStartingValues(questId: string): number[] {
   return questId === "nearly-sorted"
-    ? NearlySorted()
+    ? createNearlySortedValues()
     : questId === "reverse-route"
-      ? Reversed()
-      : RandomNumber();
+      ? createReversedValues()
+      : createRandomValues();
 }
 
 export default function Sorting({ selectedQuest, onBack }: SortingProps) {
   const selectedQuestId = selectedQuest.id;
 
-  // Generate once on mount so answering a question never regenerates the array.
+  // Keep the starting array stable while the player answers.
   const [initialValues] = useState(() => createStartingValues(selectedQuestId));
   const [values, setValues] = useState<number[]>(initialValues);
   const [passIndex, setPassIndex] = useState(0);
@@ -84,7 +77,6 @@ export default function Sorting({ selectedQuest, onBack }: SortingProps) {
   const [mistakes, setMistakes] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
   const [feedback, setFeedback] = useState("");
-  //insertion sort
   const [insertionIndex, setInsertionIndex] = useState(1);
   const [checkIndex, setCheckIndex] = useState(0);
   const [key, setKey] = useState<number | null>(
@@ -93,35 +85,27 @@ export default function Sorting({ selectedQuest, onBack }: SortingProps) {
   const [insertionMoveTotal, setInsertionMoveTotal] = useState(() =>
     selectedQuestId === "nearly-sorted" ? countInsertionMoves(initialValues) : 0,
   );
-  // selection sort. 
-  // selectionIndex = track the start of unsorted section. 
-  // scanIndex = the value that being checked. 
-  // minIndex = the smallest value found thus far.
   const [selectionIndex, setSelectionIndex] = useState(0);
   const [scanIndex, setScanIndex] = useState(1);
   const [minIndex, setMinIndex] = useState(0);
 
-  // Play Again creates a fresh array and resets only this sorting challenge.
   const restartQuest = () => {
-    const NEXT = createStartingValues(selectedQuestId);
-    setValues(NEXT);
+    const nextValues = createStartingValues(selectedQuestId);
+    setValues(nextValues);
 
-    //nearly sorted area
     if (selectedQuestId === "nearly-sorted")
     {
       setInsertionIndex(1);
       setCheckIndex(0);
-      setKey(NEXT[1]);
-      setInsertionMoveTotal(countInsertionMoves(NEXT));
+      setKey(nextValues[1]);
+      setInsertionMoveTotal(countInsertionMoves(nextValues));
     }
-    //reverse route
     if (selectedQuestId === "reverse-route")
     {
       setSelectionIndex(0);
       setScanIndex(1);
       setMinIndex(0);
     }
-    //resetting. 
     setPassIndex(0);
     setPairIndex(0);
     setCorrectMoves(0);
@@ -130,7 +114,6 @@ export default function Sorting({ selectedQuest, onBack }: SortingProps) {
     setFeedback("");
   };
 
-  // Each answer handles one adjacent pair in Bubble Sort's current pass.
   const answerPair = (answer: Answer) => {
     if (isComplete) return;
 
@@ -138,7 +121,7 @@ export default function Sorting({ selectedQuest, onBack }: SortingProps) {
     const rightValue = values[pairIndex + 1];
     const shouldSwap = leftValue > rightValue;
 
-    // A wrong choice gives feedback but keeps the same pair on screen to retry.
+    // Wrong answers keep the current pair for another attempt.
     if ((answer === "swap") !== shouldSwap) {
       setMistakes((count) => count + 1);
       setFeedback(
@@ -180,7 +163,6 @@ export default function Sorting({ selectedQuest, onBack }: SortingProps) {
     }
   };
 
-  //Insertion sort area: shifts a larger value to the right, and keep the key where it belongs.
   const answerInsertion = (answer: "shift" | "insert") => {
     if (isComplete || key === null)
     {
@@ -209,7 +191,6 @@ export default function Sorting({ selectedQuest, onBack }: SortingProps) {
       return;
     }
 
-    //place the held key after the last value that is <=.
     nextNum[checkIndex + 1] = key;
     setValues(nextNum);
     setCorrectMoves((count)=>count + 1);
@@ -226,14 +207,12 @@ export default function Sorting({ selectedQuest, onBack }: SortingProps) {
     setFeedback(`Inserted ${key}. Now place the next key.`);
   };
 
-  // Selection Sort asks whether each scanned value should become the new minimum.
   const answerSelection = (answer: "new-min" | "keep") => {
     if (isComplete) return;
 
     const candidateIsSmaller = values[scanIndex] < values[minIndex];
     const choseNewMinimum = answer === "new-min";
 
-    // A wrong choice leaves the same comparison on screen so the player can retry.
     if (choseNewMinimum !== candidateIsSmaller) {
       setMistakes((count) => count + 1);
       setFeedback(
@@ -247,7 +226,7 @@ export default function Sorting({ selectedQuest, onBack }: SortingProps) {
     setCorrectMoves((count) => count + 1);
     const nextMinIndex = candidateIsSmaller ? scanIndex : minIndex;
 
-    // At the end of a scan, place the smallest found value at the boundary.
+    // Finish the pass by moving its minimum to the sorted boundary.
     if (scanIndex === values.length - 1) {
       const nextValues = [...values];
       [nextValues[selectionIndex], nextValues[nextMinIndex]] = [
@@ -263,7 +242,6 @@ export default function Sorting({ selectedQuest, onBack }: SortingProps) {
         return;
       }
 
-      // Start the next pass with the first value in the remaining unsorted section.
       setSelectionIndex(nextSelectionIndex);
       setScanIndex(nextSelectionIndex + 1);
       setMinIndex(nextSelectionIndex);
@@ -327,7 +305,6 @@ export default function Sorting({ selectedQuest, onBack }: SortingProps) {
 
           <div className="quest-bars" aria-label={`Array values: ${values.join(", ")}`}>
             {values.map((value, index) => {
-              // Highlight the active comparison positions for the selected algorithm.
               const isComparing = !isComplete && (
                 isInsertionQuest
                   ? index === checkIndex || index === insertionIndex

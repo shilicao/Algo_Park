@@ -1,7 +1,9 @@
 import "./Quest.css";
 import { useState } from "react";
 import Sorting from "./Sorting";
+import Trees from "./Trees";
 
+type QuestCategory = "sorting" | "trees";
 type QuestCard = {
   id: string;
   title: string;
@@ -10,9 +12,9 @@ type QuestCard = {
   icon: string;
   goal: string;
   available: boolean;
+  category: QuestCategory;
 };
 
-// Available challenges can be selected from the Sorting Combat deck.
 const questCards: QuestCard[] = [
   {
     id: "patient-pass",
@@ -22,6 +24,7 @@ const questCards: QuestCard[] = [
     icon: "⚔",
     goal: "Sort 8 values using neighboring comparisons.",
     available: true,
+    category: "sorting",
   },
   {
     id: "nearly-sorted",
@@ -31,6 +34,7 @@ const questCards: QuestCard[] = [
     icon: "↕",
     goal: "Insert each value into its correct position.",
     available: true,
+    category: "sorting",
   },
   {
     id: "reverse-route",
@@ -40,21 +44,49 @@ const questCards: QuestCard[] = [
     icon: "⟲",
     goal: "Find the minimum value in each unsorted section.",
     available: true,
+    category: "sorting",
+  },
+  {
+    id: "inorder-trail",
+    title: "The Inorder Trail",
+    algorithm: "Inorder Traversal",
+    difficulty: "Easy",
+    icon: "♧",
+    goal: "Visit every node in left subtree → node → right subtree order.",
+    available: true,
+    category: "trees",
   },
 ];
 
-// This component manages the adventure map, selection, and screen navigation.
 export default function Quest() {
   const [selectedQuestId, setSelectedQuestId] = useState<string | null>(null);
   const [questStarted, setQuestStarted] = useState(false);
-  const selectedQuest = questCards.find((quest) => quest.id === selectedQuestId) ?? null;
+  const [option, setOption] = useState<QuestCategory>("sorting");
 
+  const visibleQuests = questCards.filter(
+    (quest) => quest.category === option,
+  );
+  const selectedQuest = visibleQuests.find((quest) => quest.id === selectedQuestId) ?? null;
+
+  const locationTitle =
+    option === "sorting" ? "Sorting Combat" : "Ancient Treeway";
+
+  // A selection belongs to one location; clear it when switching.
+  const chooseLocation = (nextLocation: QuestCategory) => {
+    if (nextLocation === option) return;
+    setOption(nextLocation);
+    setSelectedQuestId(null);
+  };
   const startQuest = () => {
     if (!selectedQuest?.available) return;
     setQuestStarted(true);
   };
 
   if (questStarted && selectedQuest) {
+    if (selectedQuest.category === "trees") {
+      return <Trees onBack={() => setQuestStarted(false)} />;
+    }
+
     return (
       <Sorting
         key={selectedQuest.id}
@@ -67,7 +99,7 @@ export default function Quest() {
   return (
     <section className="quest-page" aria-label="Quest campaign">
       <header className="quest-heading">
-        <p>Adventure campaign · Sorting realm</p>
+        <p>Adventure campaign · {locationTitle}</p>
         <h1>The Moonlit Algorithm Trail</h1>
         <p>Choose a location, then choose a challenge.</p>
       </header>
@@ -76,20 +108,34 @@ export default function Quest() {
         <section className="quest-map">
           <div className="map_heading">
             <span>CHAPTER 01</span>
-            <h2>Sorting Realm</h2>
+            <h2>The Moonlit Realm</h2>
           </div>
           <ol className="quest-route">
             <li className="quest-stop is-complete">
               <span className="quest-stop-icon" aria-hidden="true">✓</span>
               <span>Training Camp</span>
             </li>
-            <li className="quest-stop is-current">
-              <span className="quest-stop-icon" aria-hidden="true">⚔</span>
-              <span>Sorting Combat</span>
+            <li className={`quest-stop ${option === "sorting" ? "is-current" : ""}`}>
+              <button
+                type="button"
+                className="quest-stop-button"
+                aria-pressed={option === "sorting"}
+                onClick={() => chooseLocation("sorting")}
+              >
+                <span className="quest-stop-icon" aria-hidden="true">⚔</span>
+                <span>Sorting Combat</span>
+              </button>
             </li>
-            <li className="quest-stop is-locked">
-              <span className="quest-stop-icon" aria-hidden="true">♧</span>
-              <span>Ancient Treeway</span>
+            <li className={`quest-stop ${option === "trees" ? "is-current" : ""}`}>
+              <button
+                type="button"
+                className="quest-stop-button"
+                aria-pressed={option === "trees"}
+                onClick={() => chooseLocation("trees")}
+              >
+                <span className="quest-stop-icon" aria-hidden="true">♧</span>
+                <span>Ancient Treeway</span>
+              </button>
             </li>
             <li className="quest-stop is-locked">
               <span className="quest-stop-icon" aria-hidden="true">⌖</span>
@@ -99,11 +145,11 @@ export default function Quest() {
         </section>
 
         <aside className="quest-deck" aria-label="Challenges">
-          <p>QUEST DECK · {questCards.length}</p>
-          <h2>Sorting Combat</h2>
+          <p>QUEST DECK · {visibleQuests.length}</p>
+          <h2>{locationTitle}</h2>
           <p>Choose a challenge for this location.</p>
 
-          {questCards.map((quest) => (
+          {visibleQuests.map((quest) => (
             <button
               className={`quest-card ${selectedQuestId === quest.id ? "is-selected" : ""} ${!quest.available ? "is-locked" : ""}`}
               key={quest.id}

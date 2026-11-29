@@ -1,6 +1,4 @@
-import "./Quest.css";
-import { useState } from "react";
-
-export default function Maps {
-
+// Dijkstra challenge is not connected yet.
+export default function Maps() {
+  return null;
 }

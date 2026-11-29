@@ -94,6 +94,30 @@
   margin-left: 38px;
 }
 
+/* Map locations */
+.quest-stop-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quest-stop-button:hover {
+  color: #f5ca73;
+}
+
+.quest-stop-button:focus-visible {
+  outline: 2px solid #58d9ff;
+  outline-offset: 5px;
+  border-radius: 6px;
+}
+
 .quest-stop-icon {
   display: grid;
   width: 38px;
@@ -255,7 +279,7 @@
   cursor: not-allowed;
 }
 
-/* active quest challenges panel */
+/* Challenge panels */
 .quest-arena, .quest-objects {
   min-width:0;
   min-height:360px;
@@ -369,7 +393,7 @@
   outline-offset: 3px;
 }
 
-/* Shared progress and controls for sorting challenges. */
+/* Progress and controls */
 .quest-run-progress {
   margin: 0 0 14px;
 }
@@ -571,11 +595,10 @@
   margin-top: 10px;
 }
 
-/*======================== TREES ========================*/
-/* Shared coordinates keep the branches aligned with the node buttons. */
+/* Tree challenge */
 .quest-tree {
   position: relative;
-  /* Preserve drawing height inside the arena's flex column. */
+  /* The flex parent must not shrink the drawing. */
   flex-shrink: 0;
   height: 320px;
   margin: 16px 0;
@@ -629,7 +652,7 @@
   outline-offset: 4px;
 }
 
-/* Keep visited nodes readable after their buttons become disabled. */
+/* Visited buttons stay readable when disabled. */
 .quest-tree-node.is-visited {
   border-color: #70e8c3;
   background: #154c46;
@@ -667,7 +690,7 @@
   }
 }
 
-/* ================ theme overrides ================*/
+/* Light theme */
 .academy.theme-light .quest-arena,
 .academy.theme-light .quest-objects,
 .academy.theme-light .quest-tip {
@@ -680,7 +703,6 @@
 .academy.theme-light .quest-tip p {
   color:#34415d;
 }
-
 
 .academy.theme-light .quest-arena h2,
 .academy.theme-light .quest-objects h2 {

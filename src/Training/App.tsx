@@ -1,36 +1,34 @@
 import "./App.css";
 import Quest from "../Challenges/Quest";
 import { useEffect, useState } from "react";
-import { MapVisualizer, TreeVisualizer } from "../Training/AlgorithmVisualizers";
+import { MapVisualizer, TreeVisualizer } from "./AlgorithmVisualizers";
 import { createAnimationFrames, type AlgorithmCategory, type AnimationFrame } from "./animation";
 
 type AlgorithmDetails = {
-  summary: string; 
-  best:string; 
+  summary: string;
+  best:string;
   worst:string;
   average:string;
   spaceComplexity:string;
-  pseudocode?:string[]; //? means algorithm can have detail before code. 
+  pseudocode?:string[];
   tip:string;
 }
 
-// These symbols and example entries are starter content for the picker UI.
-const algorithmCategories: { name: AlgorithmCategory; icon: string }[] = 
+const algorithmCategories: { name: AlgorithmCategory; icon: string }[] =
 [
   { name: "Sorting", icon: "⇅" },
   { name: "Trees", icon: "⑂" },
   { name: "Map", icon: "⌖" },
 ];
 
-const algorithmsByCategory: Record<AlgorithmCategory, string[]> = 
+const algorithmsByCategory: Record<AlgorithmCategory, string[]> =
 {
   Sorting: ["Bubble Sort", "Insertion Sort", "Merge Sort", "Quick Sort", "Heap Sort", "Selection Sort"],
   Trees: ["Pre-order Traversal", "In-order Traversal", "Post-order Traversal", "Level-order Traversal"],
   Map: ["Breadth-First Search", "Depth-First Search", "Dijkstra's Pathfinding"],
 };
-const algoDetails:Partial<Record<string, AlgorithmDetails>> = 
+const algoDetails:Partial<Record<string, AlgorithmDetails>> =
 {
-  //Sortings
   "Bubble Sort":{
     summary:"Simplest sorting algorithm. Repeatedly swapping the adjacent elements if they are in the wrong order. Not efficent for large set of datas.",
     best:"O(n)",
@@ -117,7 +115,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     ],
     tip:"One partitioning finishes, the pivot would stay in its final position. ",
   },
-  "Heap Sort":{ 
+  "Heap Sort":{
     summary:" Visualizes the array elements as a binary tree and uses a Max-Heap structure to repeatedly extract the maximum value.",
     best:"O(nlogn)",
     worst:"O(nlogn)",
@@ -161,7 +159,7 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     tip:"Find the minimum in the unsorted portion and move the value to the front.",
   },
 
-  //trees, where h is the height of a tree, and w is the max width of a tree.
+  // Tree complexity uses h for height and w for maximum width.
   "Pre-order Traversal":{
     summary:"Root -> Left Subtree -> Right Subtree.",
     best:"O(n)",
@@ -232,7 +230,6 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
     tip:"The queue visits shallower levels before deeper ones.",
   },
 
-  //graphs/maps
   "Breadth-First Search": {
     summary:"Explores a graph outward from the start node, one level at a time.",
     best:"O(V + E)",
@@ -297,35 +294,28 @@ const algoDetails:Partial<Record<string, AlgorithmDetails>> =
       "  end while"
     ],
     tip:"Dijkstra requires non-negative edge weights to find shortest paths.",
-  }, 
+  },
 };
 
 function App(){
-  // variable declaration and make the "dark" as the default state
   const[theme, setTheme] = useState<"dark" | "light">("dark");
-  // The top navigation currently switches its active tab; Quest content can be added later.
   const [activeTopTab, setActiveTopTab] = useState<"Training" | "Quest">("Training");
   const toggleTheme = ()=> {
     setTheme((currentTheme) => currentTheme === "dark"?"light":"dark");
   };
 
-  // selection states. But with no default entry. In other words, user pick the first entry.
   const [activeCategory, setActiveCategory] = useState<AlgorithmCategory | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedAlgorithm, setSelectedAlgorithm] = useState<string | null>(null);
-    
-  //Holds data entry that will be to render details to the right panel. 
+
   const details = selectedAlgorithm ? algoDetails[selectedAlgorithm]:undefined;
 
-  // Search only the currently open category, ignoring letter case and outer spaces.
   const visibleAlgorithms = activeCategory ? algorithmsByCategory[activeCategory].filter
   ((algorithm)=>algorithm.toLowerCase().includes(searchQuery.trim().toLowerCase())):[];
 
-  //state holder for array size and speed. 
   const[arraySize, setArraySize] = useState(0);
   const[speed, setSpeed] = useState(1);
-  
-  // One shared playback cursor works with sorting, tree, and map frame types.
+
   const[frames, setFrames] = useState<AnimationFrame[]>([]);
   const[frameIndex, setFrameIndex] = useState(0);
   const[isPlaying, setIsPlaying] = useState(false);
@@ -337,13 +327,11 @@ function App(){
       return;
     }
 
-    //stop automatically when the final frame is reached.
     if (frameIndex >= frames.length - 1)
     {
       setIsPlaying(false);
       return;
     }
-    //control pause during animation while algorithm is alive.
     const timer = window.setTimeout(()=>{
       setFrameIndex((index)=>index + 1);
     },800/speed
@@ -351,7 +339,7 @@ function App(){
     return ()=>window.clearTimeout(timer);
   }, [isPlaying, frameIndex, frames.length, speed]);
 
-  // The unsorted source array remains separate from the snapshots produced by an algorithm.
+  // Keep the original input so changing algorithms uses the same values.
   const[arrayValue, setArrayValue] = useState<number[]>([]);
   useEffect(()=>{
     if (arraySize === 0)
@@ -362,18 +350,17 @@ function App(){
       setIsPlaying(false);
       return;
     }
-    //AUTO GENERATE NUMBERS for the animation.
     const tmpArray = Array.from({length:arraySize},()=> Math.floor(Math.random()*100 + 1));
     setArrayValue(tmpArray);
 
-    // Changing size cancels the old run and returns the playback cursor to the beginning.
+  // A size change cancels playback.
     setFrames([]);
     setFrameIndex(0);
     setIsPlaying(false);
     setStarted(false);
   },[arraySize]);
 
-  // Selecting an algorithm (or changing the array size) creates that algorithm's own trace.
+  // Rebuild the frames when the algorithm or input changes.
   useEffect(() => {
     if (!activeCategory || !selectedAlgorithm ||
       (activeCategory === "Sorting" && arrayValue.length === 0)) {
@@ -389,26 +376,22 @@ function App(){
     setIsPlaying(false);
   }, [activeCategory, selectedAlgorithm, arrayValue]);
 
-  // Sorting displays the current snapshot; before one exists, show the generated input array.
   const sortingFrame = currentFrame?.kind === "sorting" ? currentFrame : undefined;
   const displayedValues = sortingFrame?.values ?? arrayValue;
 
-  //choose a category reveal its list and search function bar.
   const chooseCategory = (category: AlgorithmCategory) => {
     setActiveCategory(category);
     setSearchQuery("");
     setSelectedAlgorithm(null);
   };
 
-  // use to save the data of animation frames and display in metrics panel. 
   const finalMetrics = started&&frames.length > 0 && frameIndex === frames.length - 1;
   const output = frames[frames.length - 1]?.metrics ?? [];
 
   return (
     <main className = {`academy theme-${theme}`}>
-      {/* navigation layouts */}
       <header className = "topbar">
-        <a className = "logo" href = "/" aria-label = "logo design">
+        <a className = "logo" href = "/" aria-label = "Algo Academy home">
           <span className="crest" aria-hidden="true">
             <svg className="book-icon" viewBox="0 0 48 48">
               <path
@@ -453,7 +436,7 @@ function App(){
           </button>
         </nav>
         <div className = "rhs-actions">
-          <button className = "theme-toggle" type = "button" 
+          <button className = "theme-toggle" type = "button"
           onClick={toggleTheme} aria-label = {theme === "dark"?"Switch to light theme":
           "Switch to dark theme"} aria-pressed = {theme === "dark"}>
             <span className ={`sun ${theme === "light" ? "active" : ""}`} aria-hidden = "true">☼</span>
@@ -472,18 +455,16 @@ function App(){
             </span>
           </button>
         </div>
-      </header> 
+      </header>
 
       {activeTopTab === "Training" ? (
         <>
-      {/* middle sction layouts */}
       <section className = "center-layouts" aria-label = "Algorithm workspace">
         <aside className = "middle algorithm-selection">
           <div className="details-icon" aria-hidden="true">
             <span>⚙</span>
           </div>
           <h2>Algorithms</h2>
-          {/* Category buttons control which algorithm group appears below. */}
             <div className="algorithm-categories" role="group" aria-label="Algorithm categories">
               {algorithmCategories.map((category) => (
                 <button
@@ -501,8 +482,6 @@ function App(){
 
           {activeCategory && (
           <>
-            {/* The search input filters the active category as the user types. 
-            Optional feature, adds handler for "enter" pressed on a keyboard*/}
             <label className="algorithm-search">
               <span className="search-icon" aria-hidden="true">⌕</span>
               <span className="visually-hidden">Search {activeCategory} algorithms</span>
@@ -518,9 +497,9 @@ function App(){
                   const querySelection = searchQuery.trim().toLowerCase();
                   if (!querySelection)
                   {
-                    return;//meaning nothing matches the search.
+                    return;
                   }
-                  
+
                   const found = visibleAlgorithms.find((algorithm)=>algorithm.toLowerCase()
                              === querySelection)?? visibleAlgorithms[0];
                   if (found)
@@ -532,8 +511,6 @@ function App(){
                 placeholder={`Search ${activeCategory.toLowerCase()}...`}
               />
             </label>
-
-            {/* Algorithm is only active when user select an entry. */}
               <div className="algorithm-list" aria-label={`${activeCategory} algorithms`}>
                 {visibleAlgorithms.length > 0 ? visibleAlgorithms.map((algorithm) => (
                   <button
@@ -554,8 +531,6 @@ function App(){
               </div>
           </>
           )}
-
-          {/* Array size only applies to the sorting category. */}
           {activeCategory === "Sorting" && (
             <div className="num_entry array-size-control">
               <div className="Input_heading">
@@ -590,7 +565,6 @@ function App(){
         </aside>
 
         <section className = "middle area" aria-label = "sorting">
-          {/* The rounded arena contains only its heading and visualization. */}
           <div className="sorting-arena">
             <div className = "area-header">
               <span>{activeCategory ? `${activeCategory} Section` : "Training Ground"}</span>
@@ -599,8 +573,6 @@ function App(){
                   selectedAlgorithm && frames.length ? `Step ${frameIndex + 1} / ${frames.length}` : ""}
               </span>
             </div>
-            
-            {/* The selected category decides which renderer receives the current frame. */}
             <div className={`area-holder ${activeCategory === "Sorting" && displayedValues.length ? "has-bars" : ""}`}>
               {activeCategory === "Sorting" ? (
                 arraySize === 0 ? "Set an array size to begin" :
@@ -630,8 +602,6 @@ function App(){
               )}
             </div>
           </div>
-
-          {/* Playback and speed controls sit below, outside the animation frame. */}
           <div className="playback-toolbar" aria-label="Visualization controls">
             <div className="playback-buttons" role="group" aria-label="Playback">
               <button className="playback-button play-button" type="button" disabled={frames.length === 0} onClick={()=>{
@@ -688,7 +658,6 @@ function App(){
             <span>⚔︎</span>
           </div>
           <h2>Algorithm Details</h2>
-          {/* render algorithm details to the right panel. */}
           {selectedAlgorithm && details ? (
             <div className = "DETAIL-LIST">
               <p className = "details-heading">SELECTED METHOD</p>
@@ -715,16 +684,13 @@ function App(){
                 </div>
               </dl>
             </div>
-          ):( 
-            // entry handle
+          ):(
             <p className = "unknown-selection">
               {selectedAlgorithm ? `Details for ${selectedAlgorithm} not available at the moment.`:""}
             </p>
           )}
         </aside>
       </section>
-
-      {/* Bottom learning panels*/}
       <section className="bottom-panels" aria-label="Learning details">
         <section className="bottom-panel performance-tracker" aria-labelledby="performance-heading">
           <h2 id="performance-heading"><span className="performance-heading-icon" aria-hidden="true">▮▮▮</span> Performance Counters</h2>
@@ -744,7 +710,6 @@ function App(){
 
         <section className="bottom-panel pseudocode-card" aria-labelledby="pseudocode-heading">
           <h2 id="pseudocode-heading"><span className="pseudocode-heading-icon" aria-hidden="true">‹/›</span> Pseudocode</h2>
-          {/* render details of pesudocode*/}
           {selectedAlgorithm && details?.pseudocode ? (
             <ol className = "code">
               {details.pseudocode.map((line, index)=>(
@@ -762,7 +727,6 @@ function App(){
         <aside className="bottom-panel tip-card" aria-labelledby="tip-heading">
           <h2 id="tip-heading"><span className="tip-heading-icon" aria-hidden="true">💡</span> Quick Note</h2>
           <div className="tip-copy">
-            {/* render details for tip or quick note panel */}
             {selectedAlgorithm && details ?.tip ? (
               <p className = "TAKE_NOTE">{details.tip}</p>
             ):(<p className = "notip">

@@ -7,7 +7,6 @@ import {
   type TreeFrame,
 } from "./animation";
 
-// Tree traversals reuse one tree drawing; only the current/visited nodes change.
 export function TreeVisualizer({ frame }: { frame: TreeFrame }) {
   return (
     <div className="structure-visualization">
@@ -49,7 +48,6 @@ const sameEdge = (first: [string, string] | null, second: [string, string]) =>
   Boolean(first && ((first[0] === second[0] && first[1] === second[1]) ||
     (first[0] === second[1] && first[1] === second[0])));
 
-// Map searches and pathfinding reuse one weighted graph drawing.
 export function MapVisualizer({ frame }: { frame: MapFrame }) {
   return (
     <div className="structure-visualization">

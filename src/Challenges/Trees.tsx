@@ -1,7 +1,7 @@
 import "./Quest.css";
 import { useState } from "react";
 
-// Child links use IDs, so random values never determine the traversal order.
+// IDs track nodes independently of their random values.
 type TreeNode = {
   id: string;
   value: number;
@@ -10,7 +10,7 @@ type TreeNode = {
 };
 
 function createTreeNodes(size: number = 7): TreeNode[] {
-  // Unique values from 1–100 cannot fill a tree larger than 100 nodes.
+  // More than 100 unique values would leave the generator looping forever.
   if (!Number.isInteger(size) || size < 1 || size > 100) {
     throw new RangeError("Tree size must be an integer from 1 to 100.");
   }
@@ -23,7 +23,7 @@ function createTreeNodes(size: number = 7): TreeNode[] {
   const values = [...numbers];
   const ids = Array.from({ length: size }, (_, index) => `node-${index}`);
 
-  // Array positions define a fixed shape; missing positions become empty children.
+  // Child positions follow the array layout of a complete binary tree.
   return ids.map((id, index) => ({
     id,
     value: values[index],
@@ -42,7 +42,6 @@ function getInorderTraversal(nodes: TreeNode[]): string[] {
     const node = nodesById.get(id);
     if (!node) return;
 
-    // Finish the left subtree before visiting this node and its right subtree.
     visit(node.left);
     order.push(node.id);
     visit(node.right);
@@ -52,19 +51,21 @@ function getInorderTraversal(nodes: TreeNode[]): string[] {
   return order;
 }
 
-export default function Trees() {
-  // The  initializer creates a tree once when the challenge opens.
+type TreesProps = {
+  onBack: () => void;
+};
+
+export default function Trees({ onBack }: TreesProps) {
+  // Generate once per run.
   const [nodes] = useState<TreeNode[]>(() => createTreeNodes());
   const [visitedIds, setVisitedIds] = useState<string[]>([]);
   const [mistakes, setMistakes] = useState(0);
   const [feedback, setFeedback] = useState("");
 
-  // These values are derived from existing state rather than stored separately.
   const correctTraversal = getInorderTraversal(nodes);
   const isComplete = visitedIds.length === nodes.length;
 
   const nodeVisitPath = (id: string) => {
-    // Repeated clicks and clicks after completion should not change the result.
     if (isComplete || visitedIds.includes(id)) return;
 
     const expectedId = correctTraversal[visitedIds.length];
@@ -83,7 +84,7 @@ export default function Trees() {
     );
   };
 
-  // Buttons and branches share percentage coordinates so they stay aligned.
+  // Use the same coordinates for branches and node buttons.
   const levels = Math.floor(Math.log2(nodes.length)) + 1;
   const positionedNodes = nodes.map((node, index) => {
     const level = Math.floor(Math.log2(index + 1));
@@ -97,7 +98,6 @@ export default function Trees() {
     };
   });
 
-  // Reuse one lookup for drawing branches and displaying visited values.
   const positionedById = new Map(positionedNodes.map((node) => [node.id, node]));
   const branches = positionedNodes.flatMap((parent) =>
     [parent.left, parent.right].flatMap((childId) => {
@@ -111,6 +111,9 @@ export default function Trees() {
 
   return (
     <section className="quest-page">
+      <button type="button" className="quest-back-button" onClick={onBack}>
+        ← Back to Adventure Map
+      </button>
       <header className="quest-heading">
         <p>Ancient Treeway · Inorder traversal</p>
         <h1>The Inorder Trail</h1>
@@ -126,7 +129,6 @@ export default function Trees() {
         </p>
 
         <div className="quest-tree">
-          {/* Decorative branches are behind accessible HTML node buttons. */}
           <svg
             className="quest-tree-branches"
             viewBox="0 0 100 100"
@@ -168,13 +170,12 @@ export default function Trees() {
         <p className="quest-pair-prompt">
           Visit sequence: {visitSequence || "No nodes visited yet."}
         </p>
-        {/* Reuse the existing feedback colors for success and wrong answers. */}
         <p
           className={`quest-feedback ${feedback.startsWith("Try again") ? "is-error" : ""}`}
           role="status"
           aria-live="polite"
         >
-          {feedback || "Choose the first node in inorder traversal."}
+          {feedback || "Choose the first node for inorder traversal."}
         </p>
       </section>
     </section>

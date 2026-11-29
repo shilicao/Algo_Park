@@ -1,5 +1,3 @@
-// Typed animation snapshots. let the playback controls advance every category
-// without needing to know how a sorting array, tree, or graph is drawn.
 export type AlgorithmCategory = "Sorting" | "Trees" | "Map";
 export type MetricItem = {label:string; value:number;};
 
@@ -31,8 +29,7 @@ export type MapFrame = {
 
 export type AnimationFrame = SortingFrame | TreeFrame | MapFrame;
 
-// Those are fixed numbers used to test trees and graph's algorithms. 
-// only needed for maps and trees. Sorting can auto genetate numbers to visualize the sorting process. 
+// Training traversals share fixed tree and graph layouts.
 export const treeNodes = [
   { id: "A", value: 8, x: 300, y: 48 },
   { id: "B", value: 4, x: 170, y: 125 },
@@ -72,7 +69,7 @@ export const mapEdges = [
   { from: "G", to: "H", weight: 2 },
 ];
 
-//********************************* SORTING ***********************************
+// Sorting
 const makeSortFrame = (
   values: number[],
   activeIndices: number[] = [],
@@ -95,7 +92,6 @@ function bubbleSortFrames(input: number[]): SortingFrame[] {
     {label:"Swaps", value:counts.swaps},
     {label:"Writes", value:counts.writes},
   ];
-  //grabs data of each frame for different algorithms . 
   const frames = [makeSortFrame(values, [], [], getMetrics())];
   for (let i = values.length - 1; i > 0; i--)
   {
@@ -106,13 +102,11 @@ function bubbleSortFrames(input: number[]): SortingFrame[] {
       {
         [values[j], values[j + 1]] = [values[j+1], values[j]];
         counts.swaps++;
-        counts.writes = counts.writes + 2; //assign two positions counts as two moves/writes.
+        counts.writes = counts.writes + 2; // A swap writes two array positions.
       }
-      //save every comparisons.
       frames.push(makeSortFrame(values, [j, j + 1], sorted, getMetrics()));
 
     }
-    //makes sure the value is place at i in its sorted spot.
     sorted.unshift(i);
     frames.push(makeSortFrame(values,[], sorted, getMetrics()));
   }
@@ -131,7 +125,6 @@ function insertionSortFrames(input: number[]): SortingFrame[] {
   ];
   const frames = [makeSortFrame(values,[],[],getMetrics())];
 
-  //be sure the loop grabs the final item. No swap for insertion sort
   for (let i = 1; i < values.length; i++)
   {
     const key = values[i];
@@ -202,7 +195,7 @@ function mergeSortFrames(input: number[]): SortingFrame[] {
   };
 
   const divide = (left: number, right: number) => {
-    if (left >= right) 
+    if (left >= right)
     {
       return;
     }
@@ -257,9 +250,9 @@ function quickSortFrames(input: number[]): SortingFrame[] {
   };
 
   const sort = (low: number, high: number) => {
-    if (low >= high) 
+    if (low >= high)
     {
-      if (low === high) 
+      if (low === high)
       {
         sorted.add(low);
       }
@@ -362,7 +355,6 @@ function selectionSortFrames(input: number[]): SortingFrame[] {
 }
 
 function sortingFrames(algorithm: string, values: number[]): SortingFrame[] {
-  // Each sorting implementation emits the same frame shape for the bar renderer.
   switch (algorithm) {
     case "Bubble Sort": return bubbleSortFrames(values);
     case "Insertion Sort": return insertionSortFrames(values);
@@ -374,7 +366,7 @@ function sortingFrames(algorithm: string, values: number[]): SortingFrame[] {
   }
 }
 
-//******************************** TREES ***************************************
+// Trees
 function treeFrames(algorithm: string): TreeFrame[] {
   const order:{id:string; depth:number}[] = [];
   const visit = (id: string | null, depth = 0) => {
@@ -406,8 +398,8 @@ function treeFrames(algorithm: string): TreeFrame[] {
   }
 
   const frames: TreeFrame[] = [{
-    kind: "tree", activeNodeId: null, visitedNodeIds: [], 
-    visitOrder: [], 
+    kind: "tree", activeNodeId: null, visitedNodeIds: [],
+    visitOrder: [],
     metrics:[
       {label:"Nodes visited", value:0},
       {label:"Maximum depth", value:0},
@@ -432,7 +424,7 @@ function treeFrames(algorithm: string): TreeFrame[] {
   return frames;
 }
 
-//********************************* GRAPHS & MAPS ***********************************
+// Graphs
 const graphNeighbors = (id: string) => mapEdges
   .filter((edge) => edge.from === id || edge.to === id)
   .map((edge) => ({
@@ -475,7 +467,7 @@ function breadthFirstFrames(): MapFrame[] {
   distances.A = 0
   const frames = [mapFrame(null, [], null, [], { ...distances, A: 0 })];
   let examineEdges = 0;
-  let queueCount= 1; //staring node is enqueue.
+  let queueCount= 1; // The start node is already queued.
   const getMetrics = ():MetricItem[]=>[
     {label:"Nodes visited",value:visited.size},
     {label:"Edges examined", value:examineEdges},
@@ -509,7 +501,7 @@ function depthFirstFrames(): MapFrame[] {
   distances.A = 0;
   const frames = [mapFrame(null, [], null, [], distances)];
   let examineEdges = 0;
-  let stackCount= 1; 
+  let stackCount= 1;
   const getMetrics = ():MetricItem[]=>[
     {label:"Nodes visited",value:visited.size},
     {label:"Edges examined", value:examineEdges},
@@ -543,7 +535,7 @@ function dijkstraFrames(): MapFrame[] {
   distances.A = 0;
   const frames = [mapFrame(null, [], null, [], distances)];
   let examineEdges = 0;
-  let distanceUpdates= 0; 
+  let distanceUpdates= 0;
   const getMetrics = ():MetricItem[]=>[
     {label:"Nodes visited",value:visited.size},
     {label:"Edges examined", value:examineEdges},
@@ -576,14 +568,12 @@ function dijkstraFrames(): MapFrame[] {
 }
 
 function mapFrames(algorithm: string): MapFrame[] {
-  // Map algorithms share one graph layout, while their traversal logic differs.
   if (algorithm === "Breadth-First Search") return breadthFirstFrames();
   if (algorithm === "Depth-First Search") return depthFirstFrames();
   if (algorithm === "Dijkstra's Pathfinding") return dijkstraFrames();
   return [];
 }
 
-// The app and playback controls call one dispatcher regardless of category.
 export function createAnimationFrames(
   category: AlgorithmCategory,
   algorithm: string,
