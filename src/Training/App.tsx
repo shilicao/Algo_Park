@@ -1,7 +1,7 @@
 import "./App.css";
-import Quest from "./Quest";
+import Quest from "../Challenges/Quest";
 import { useEffect, useState } from "react";
-import { MapVisualizer, TreeVisualizer } from "./AlgorithmVisualizers";
+import { MapVisualizer, TreeVisualizer } from "../Training/AlgorithmVisualizers";
 import { createAnimationFrames, type AlgorithmCategory, type AnimationFrame } from "./animation";
 
 type AlgorithmDetails = {
