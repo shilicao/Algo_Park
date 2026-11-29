@@ -1,5 +1,5 @@
-import { useState } from "react";
 import "./Quest.css";
+import { useState } from "react";
 
 type QuestCard = {
   id: string;
@@ -105,11 +105,18 @@ export default function Quest() {
   const [mistakes, setMistakes] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
   const [feedback, setFeedback] = useState("");
+  //insertion sort
   const [insertionIndex, setInsertionIndex] = useState(1);
   const [checkIndex, setCheckIndex] = useState(0);
   const [key, setKey] = useState<number |null>(null);
   const [insertionMoveTotal, setInsertionMoveTotal] = useState(0);
-
+  // selection sort. 
+  // selectionIndex = track the start of unsorted section. 
+  // scanIndex = the value that being checked. 
+  // minIndex = the smallest value found thus far.
+  const [selectionIndex, setSelectionIndex] = useState(0);
+  const [scanIndex, setScanIndex] = useState(1);
+  const [minIndex, setMinIndex] = useState(0);
   const selectedQuest = questCards.find((quest) => quest.id === selectedQuestId) ?? null;
 
   // Starting/restarting creates a fresh challenge array and resets quest progress.
@@ -130,6 +137,13 @@ export default function Quest() {
       setCheckIndex(0);
       setKey(NEXT[1]);
       setInsertionMoveTotal(countInsertionMoves(NEXT));
+    }
+    //reverse route
+    if (selectedQuestId === "reverse-route")
+    {
+      setSelectionIndex(0);
+      setScanIndex(1);
+      setMinIndex(0);
     }
     //resetting. 
     setPassIndex(0);
@@ -237,8 +251,63 @@ export default function Quest() {
     setFeedback(`Inserted ${key}. Now place the next key.`);
   };
 
+  // Selection Sort asks whether each scanned value should become the new minimum.
+  const answerSelection = (answer: "new-min" | "keep") => {
+    if (isComplete) return;
+
+    const candidateIsSmaller = values[scanIndex] < values[minIndex];
+    const choseNewMinimum = answer === "new-min";
+
+    // A wrong choice leaves the same comparison on screen so the player can retry.
+    if (choseNewMinimum !== candidateIsSmaller) {
+      setMistakes((count) => count + 1);
+      setFeedback(
+        candidateIsSmaller
+          ? "The candidate is smaller. Choose it as the new minimum and try again."
+          : "The current minimum is smaller. Keep it and try again.",
+      );
+      return;
+    }
+
+    setCorrectMoves((count) => count + 1);
+    const nextMinIndex = candidateIsSmaller ? scanIndex : minIndex;
+
+    // At the end of a scan, place the smallest found value at the boundary.
+    if (scanIndex === values.length - 1) {
+      const nextValues = [...values];
+      [nextValues[selectionIndex], nextValues[nextMinIndex]] = [
+        nextValues[nextMinIndex],
+        nextValues[selectionIndex],
+      ];
+      setValues(nextValues);
+
+      const nextSelectionIndex = selectionIndex + 1;
+      if (nextSelectionIndex >= values.length - 1) {
+        setIsComplete(true);
+        setFeedback("Correct. The values are sorted!");
+        return;
+      }
+
+      // Start the next pass with the first value in the remaining unsorted section.
+      setSelectionIndex(nextSelectionIndex);
+      setScanIndex(nextSelectionIndex + 1);
+      setMinIndex(nextSelectionIndex);
+      setFeedback(`Minimum ${nextValues[selectionIndex]} placed. Find the next one.`);
+      return;
+    }
+
+    if (candidateIsSmaller) setMinIndex(scanIndex);
+    setScanIndex(scanIndex + 1);
+    setFeedback(
+      candidateIsSmaller
+        ? "Correct. New minimum found."
+        : "Correct. Keep the current minimum.",
+    );
+  };
+
   if (questStarted && selectedQuest) {
     const isInsertionQuest = selectedQuestId === "nearly-sorted";
+    const isSelectionQuest = selectedQuestId === "reverse-route";
     const totalMoves = isInsertionQuest ? insertionMoveTotal : totalComparisons;
     const progress = totalMoves > 0
       ? Math.round((correctMoves / totalMoves) * 100)
@@ -277,19 +346,27 @@ export default function Quest() {
                 ? "QUEST CLEARED"
                 : isInsertionQuest
                   ? `KEY ${insertionIndex} OF ${values.length - 1}`
-                  : `PASS ${passIndex + 1}`}</span>
+                  : isSelectionQuest
+                    ? `PASS ${selectionIndex + 1} OF ${values.length - 1}`
+                    : `PASS ${passIndex + 1}`}</span>
             </div>
 
             <div className="quest-bars" aria-label={`Array values: ${values.join(", ")}`}>
               {values.map((value, index) => {
-                const isComparing = !isComplete && (isInsertionQuest ? 
-                  index === checkIndex || index === insertionIndex :
-                  index === pairIndex || index === pairIndex + 1
+                // Highlight the active comparison positions for the selected algorithm.
+                const isComparing = !isComplete && (
+                  isInsertionQuest
+                    ? index === checkIndex || index === insertionIndex
+                    : isSelectionQuest
+                      ? index === selectionIndex || index === scanIndex || index === minIndex
+                      : index === pairIndex || index === pairIndex + 1
                 );
                 const isSorted = isComplete || (
                   isInsertionQuest
                     ? index < insertionIndex
-                    : index >= values.length - passIndex
+                    : isSelectionQuest
+                      ? index < selectionIndex
+                      : index >= values.length - passIndex
                 );
                 return (
                   <div
@@ -325,6 +402,22 @@ export default function Quest() {
                   </button>
                 </div>
               </>
+            ) : isSelectionQuest ? (
+              <>
+                <p className="quest-pair-prompt">
+                  Is candidate <strong>{values[scanIndex]}</strong> smaller than the
+                  current minimum <strong>{values[minIndex]}</strong>?
+                </p>
+
+                <div className="quest-answer-buttons" role="group" aria-label="Choose the Selection Sort move">
+                  <button type="button" onClick={() => answerSelection("new-min")}>
+                    New minimum
+                  </button>
+                  <button type="button" onClick={() => answerSelection("keep")}>
+                    Keep current minimum
+                  </button>
+                </div>
+              </>
             ) : (
               <>
                 <p className="quest-pair-prompt">
@@ -342,7 +435,9 @@ export default function Quest() {
                 ? `Excellent work! You completed every ${selectedQuest.algorithm} move.`
                 : feedback || (isInsertionQuest
                   ? "Choose whether to shift the value or insert the held key."
-                  : "Choose whether this neighboring pair should swap.")}
+                  : isSelectionQuest
+                    ? "Choose whether the candidate becomes the new minimum."
+                    : "Choose whether this neighboring pair should swap.")}
             </p>
           </section>
 
@@ -376,7 +471,9 @@ export default function Quest() {
           <strong>TIP</strong>
           <p>{isInsertionQuest
             ? "Insertion Sort grows a sorted section one value at a time. Shift larger values right, then insert the held key."
-            : "Bubble Sort compares neighbors. If the left value is larger, swap the pair."}</p>
+            : isSelectionQuest
+              ? "Selection Sort scans the unsorted section, keeps track of its smallest value, then places it at the boundary."
+              : "Bubble Sort compares neighbors. If the left value is larger, swap the pair."}</p>
         </aside>
       </section>
     );
