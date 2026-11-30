@@ -38,6 +38,40 @@ function createGraph (size: number): {
   }
   return {nodes, edges};
 }
-export default function Map(){
 
+export default function Map() {
+  // Keep the same graph throughout this challenge.
+  const [graph] = useState(() => {
+    const size = Math.floor(Math.random() * 9) + 2;
+    return createGraph(size);
+  });
+
+  const { nodes, edges } = graph;
+
+  return (
+    <section className="quest-page">
+      <header className="quest-heading">
+        <p>Cartographer’s Pass · Dijkstra</p>
+        <h1>The Shortest Route</h1>
+      </header>
+
+      <section className="quest-arena">
+        <h2>Explore all {nodes.length} nodes</h2>
+        <p>
+          Start at A. Find the shortest distance from A to every node.
+        </p>
+
+        {/* Temporary preview before we draw the graph. */}
+        <p>Nodes: {nodes.map((node) => node.id).join(", ")}</p>
+
+        <ul>
+          {edges.map((edge) => (
+            <li key={`${edge.from}-${edge.to}`}>
+              {edge.from} ↔ {edge.to}: {edge.weight}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </section>
+  );
 }
