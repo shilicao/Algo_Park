@@ -1,5 +1,5 @@
 import "./Quest.css";
-import { useState} from "react";
+import { useState } from "react";
 
 type MapNodes = {id:string; x: number; y:number};
 type MapEdges = {from: string; to: string; weight: number};
@@ -48,6 +48,68 @@ export default function Map() {
 
   const { nodes, edges } = graph;
 
+  // Only A has a known distance at the start. Infinity means no route is known yet.
+  const [distances, setDistances] = useState<Record<string, number>>(() =>
+    Object.fromEntries(
+      nodes.map((node) => [node.id, node.id === "A" ? 0 : Infinity]),
+    ),
+  );
+  const [visitedIds, setVisitedIds] = useState<string[]>([]);
+  const [mistakes, setMistakes] = useState(0);
+  const [feedback, setFeedback] = useState("");
+  const isComplete = visitedIds.length === nodes.length;
+
+  const handleNodeClick = (id: string) => {
+    if (isComplete || visitedIds.includes(id)) return;
+
+    const remainingNodes = nodes.filter(
+      (node) => !visitedIds.includes(node.id),
+    );
+    const smallestDistance = Math.min(
+      ...remainingNodes.map((node) => distances[node.id]),
+    );
+
+    // Ties are fine: either node with the smallest distance can go next.
+    if (distances[id] !== smallestDistance) {
+      setMistakes((count) => count + 1);
+      setFeedback(
+        "Try again. Choose an unvisited node with the smallest distance.",
+      );
+      return;
+    }
+
+    const nextDistances = { ...distances };
+
+    for (const edge of edges) {
+      // Each connection can be followed in either direction.
+      const neighbor =
+        edge.from === id
+          ? edge.to
+          : edge.to === id
+            ? edge.from
+            : null;
+
+      if (neighbor === null || visitedIds.includes(neighbor)) continue;
+
+      const candidateDistance = distances[id] + edge.weight;
+
+      // Keep the shorter route when we find another way to reach a neighbor.
+      if (candidateDistance < nextDistances[neighbor]) {
+        nextDistances[neighbor] = candidateDistance;
+      }
+    }
+
+    // The chosen node's shortest distance is now final.
+    const nextVisitedIds = [...visitedIds, id];
+    setDistances(nextDistances);
+    setVisitedIds(nextVisitedIds);
+    setFeedback(
+      nextVisitedIds.length === nodes.length
+        ? "Quest complete! Every shortest distance is finalized."
+        : `Correct. ${id} is finalized. Neighbor distances have been updated.`,
+    );
+  };
+
   return (
     <section className="quest-page">
       <header className="quest-heading">
@@ -61,9 +123,41 @@ export default function Map() {
           Start at A. Find the shortest distance from A to every node.
         </p>
 
-        {/* Temporary preview before we draw the graph. */}
-        <p>Nodes: {nodes.map((node) => node.id).join(", ")}</p>
+        <p>
+          Finalized: {visitedIds.length} / {nodes.length}
+          {" · "}
+          Retries: {mistakes}
+        </p>
 
+        <div className="quest-answer-buttons" role="group" aria-label="Choose the next Dijkstra node">
+          {nodes.map((node) => {
+            const isVisited = visitedIds.includes(node.id);
+            const distance = distances[node.id];
+
+            return (
+              <button
+                key={node.id}
+                type="button"
+                disabled={isVisited || isComplete}
+                onClick={() => handleNodeClick(node.id)}
+                aria-label={`Node ${node.id}, distance ${distance === Infinity ? "unknown" : distance}${isVisited ? ", finalized" : ""}`}
+              >
+                {node.id}: {distance === Infinity ? "∞" : distance}
+                {isVisited ? " ✓" : ""}
+              </button>
+            );
+          })}
+        </div>
+
+        <p
+          className={`quest-feedback ${feedback.startsWith("Try again") ? "is-error" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          {feedback || "Choose A to begin."}
+        </p>
+
+        {/* Keep the edge costs visible until the graph drawing is added. */}
         <ul>
           {edges.map((edge) => (
             <li key={`${edge.from}-${edge.to}`}>
