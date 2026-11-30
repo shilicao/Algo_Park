@@ -39,7 +39,11 @@ function createGraph (size: number): {
   return {nodes, edges};
 }
 
-export default function Map() {
+type MapsProps = {
+  onBack: () => void;
+};
+
+export default function Maps({ onBack }: MapsProps) {
   // Keep the same graph throughout this challenge.
   const [graph] = useState(() => {
     const size = Math.floor(Math.random() * 9) + 2;
@@ -112,6 +116,10 @@ export default function Map() {
 
   return (
     <section className="quest-page">
+      {/* Quest handles navigation back to the adventure map. */}
+      <button type="button" className="quest-back-button" onClick={onBack}>
+        ← Back to Adventure Map
+      </button>
       <header className="quest-heading">
         <p>Cartographer’s Pass · Dijkstra</p>
         <h1>The Shortest Route</h1>

@@ -2,8 +2,9 @@ import "./Quest.css";
 import { useState } from "react";
 import Sorting from "./Sorting";
 import Trees from "./Trees";
+import Maps from "./Maps";
 
-type QuestCategory = "sorting" | "trees";
+type QuestCategory = "sorting" | "trees" | "maps";
 type QuestCard = {
   id: string;
   title: string;
@@ -56,6 +57,16 @@ const questCards: QuestCard[] = [
     available: true,
     category: "trees",
   },
+  {
+    id: "shortest-route",
+    title: "The Shortest Route",
+    algorithm: "Dijkstra",
+    difficulty: "Medium",
+    icon: "⌖",
+    goal: "Find the shortest distance from A to every node.",
+    available: true,
+    category: "maps",
+  },
 ];
 
 export default function Quest() {
@@ -69,7 +80,11 @@ export default function Quest() {
   const selectedQuest = visibleQuests.find((quest) => quest.id === selectedQuestId) ?? null;
 
   const locationTitle =
-    option === "sorting" ? "Sorting Combat" : "Ancient Treeway";
+    option === "sorting"
+      ? "Sorting Combat"
+      : option === "trees"
+        ? "Ancient Treeway"
+        : "Cartographer's Pass";
 
   // A selection belongs to one location; clear it when switching.
   const chooseLocation = (nextLocation: QuestCategory) => {
@@ -85,6 +100,11 @@ export default function Quest() {
   if (questStarted && selectedQuest) {
     if (selectedQuest.category === "trees") {
       return <Trees onBack={() => setQuestStarted(false)} />;
+    }
+
+    // Maps owns the Dijkstra run; returning keeps this location selected.
+    if (selectedQuest.category === "maps") {
+      return <Maps onBack={() => setQuestStarted(false)} />;
     }
 
     return (
@@ -137,9 +157,16 @@ export default function Quest() {
                 <span>Ancient Treeway</span>
               </button>
             </li>
-            <li className="quest-stop is-locked">
-              <span className="quest-stop-icon" aria-hidden="true">⌖</span>
-              <span>Cartographer's Pass</span>
+            <li className={`quest-stop ${option === "maps" ? "is-current" : ""}`}>
+              <button
+                type="button"
+                className="quest-stop-button"
+                aria-pressed={option === "maps"}
+                onClick={() => chooseLocation("maps")}
+              >
+                <span className="quest-stop-icon" aria-hidden="true">⌖</span>
+                <span>Cartographer's Pass</span>
+              </button>
             </li>
           </ol>
         </section>
