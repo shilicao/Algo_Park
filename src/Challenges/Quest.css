@@ -675,6 +675,166 @@
   font-size: 0.75rem;
 }
 
+/* Dijkstra graph */
+.quest-graph-scroll {
+  max-width: 100%;
+  margin: 16px 0;
+  overflow-x: auto;
+  border: 1px solid rgba(88, 217, 255, 0.3);
+  border-radius: 12px;
+  background: radial-gradient(ellipse at center, rgba(35, 100, 160, 0.18), transparent 75%);
+}
+
+.quest-graph {
+  position: relative;
+  width: 100%;
+  min-width: 520px;
+  max-width: 800px;
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
+}
+
+.quest-graph-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.quest-graph-edges line {
+  stroke: #7184ae;
+  stroke-width: 2;
+}
+
+.quest-graph-edges line.is-current {
+  stroke: #f5ca73;
+  stroke-width: 3;
+}
+
+.quest-graph-weight {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #8d793f;
+  border-radius: 7px;
+  color: #ffe09a;
+  background: #141c35;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.quest-graph-node {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 2px solid #58d9ff;
+  border-radius: 50%;
+  color: #f4f6ff;
+  background: #111e40;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quest-graph-node:hover:not(:disabled) {
+  border-color: #f5ca73;
+  box-shadow: 0 0 14px rgba(245, 202, 115, 0.35);
+}
+
+.quest-graph-node:focus-visible {
+  outline: 3px solid #f5ca73;
+  outline-offset: 4px;
+}
+
+.quest-graph-node.is-finalized {
+  border-color: #70e8c3;
+  color: #eafff7;
+  background: #154c46;
+  opacity: 1;
+  cursor: default;
+}
+
+.quest-graph-node.is-current {
+  border-color: #f5ca73;
+  box-shadow: 0 0 14px rgba(245, 202, 115, 0.25);
+}
+
+.quest-graph-distance {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  padding: 3px 7px;
+  transform: translateX(-50%);
+  border: 1px solid #485d8b;
+  border-radius: 5px;
+  color: #edf3ff;
+  background: #101a35;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.quest-graph-start {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  color: #f5ca73;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+}
+
+.quest-graph-check {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  color: #123c32;
+  background: #70e8c3;
+  font-size: 0.7rem;
+}
+
+.quest-graph-help,
+.quest-graph-connections {
+  color: #bdc8ee;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.quest-graph-connections {
+  margin-top: 12px;
+}
+
+.quest-graph-connections summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.quest-graph-connections summary:focus-visible {
+  outline: 2px solid #58d9ff;
+  outline-offset: 3px;
+}
+
+.quest-graph-connections ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 4px 16px;
+  padding-left: 20px;
+}
+
 @media (max-width: 700px) {
   .quest-deck {
     min-height: 360px;
@@ -757,4 +917,49 @@
 
 .academy.theme-light .quest-tree-branches line {
   stroke: #52668f;
+}
+
+.academy.theme-light .quest-graph-node {
+  border-color: #20639b;
+  color: #172344;
+  background: #edf4ff;
+}
+
+.academy.theme-light .quest-graph-node.is-finalized {
+  border-color: #16735b;
+  color: #104936;
+  background: #c5efdf;
+}
+
+.academy.theme-light .quest-graph-node.is-current {
+  border-color: #805510;
+}
+
+.academy.theme-light .quest-graph-edges line {
+  stroke: #52668f;
+}
+
+.academy.theme-light .quest-graph-edges line.is-current {
+  stroke: #805510;
+}
+
+.academy.theme-light .quest-graph-weight {
+  border-color: #b58a34;
+  color: #67420d;
+  background: #fff0c9;
+}
+
+.academy.theme-light .quest-graph-distance {
+  border-color: #97aacb;
+  color: #172344;
+  background: #edf4ff;
+}
+
+.academy.theme-light .quest-graph-start {
+  color: #805510;
+}
+
+.academy.theme-light .quest-graph-help,
+.academy.theme-light .quest-graph-connections {
+  color: #34415d;
 }

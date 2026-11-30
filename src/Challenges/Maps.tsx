@@ -4,6 +4,32 @@ import { useState } from "react";
 type MapNodes = {id:string; x: number; y:number};
 type MapEdges = {from: string; to: string; weight: number};
 
+// Try a few positions along each edge so labels don't all meet at a crossing.
+function positionEdges(nodes: MapNodes[], edges: MapEdges[]) {
+  const nodesById = new Map(nodes.map((node) => [node.id, node]));
+  const occupied = nodes.map(({ x, y }) => ({ x, y }));
+
+  return edges.flatMap((edge) => {
+    const from = nodesById.get(edge.from);
+    const to = nodesById.get(edge.to);
+    if (!from || !to) return [];
+
+    const candidates = [0.5, 0.35, 0.65].map((fraction) => ({
+      x: from.x + (to.x - from.x) * fraction,
+      y: from.y + (to.y - from.y) * fraction,
+    }));
+    const clearance = (point: { x: number; y: number }) => Math.min(
+      ...occupied.map((other) => (point.x - other.x) ** 2 + (point.y - other.y) ** 2),
+    );
+    const label = candidates.reduce((best, point) =>
+      clearance(point) > clearance(best) ? point : best,
+    );
+
+    occupied.push(label);
+    return [{ ...edge, start: from, end: to, label }];
+  });
+}
+
 function createGraph (size: number): {
   nodes:MapNodes[];
   edges:MapEdges[];
@@ -62,6 +88,8 @@ export default function Maps({ onBack }: MapsProps) {
   const [mistakes, setMistakes] = useState(0);
   const [feedback, setFeedback] = useState("");
   const isComplete = visitedIds.length === nodes.length;
+  const currentNodeId = visitedIds.at(-1);
+  const drawnEdges = positionEdges(nodes, edges);
 
   const handleNodeClick = (id: string) => {
     if (isComplete || visitedIds.includes(id)) return;
@@ -137,24 +165,70 @@ export default function Maps({ onBack }: MapsProps) {
           Retries: {mistakes}
         </p>
 
-        <div className="quest-answer-buttons" role="group" aria-label="Choose the next Dijkstra node">
-          {nodes.map((node) => {
-            const isVisited = visitedIds.includes(node.id);
-            const distance = distances[node.id];
+        <p className="quest-graph-help" id="graph-help">
+          Edge numbers are travel costs. Labels below nodes show distances from A.
+          {" "}∞ means unknown; ✓ means finalized.
+        </p>
 
-            return (
-              <button
-                key={node.id}
-                type="button"
-                disabled={isVisited || isComplete}
-                onClick={() => handleNodeClick(node.id)}
-                aria-label={`Node ${node.id}, distance ${distance === Infinity ? "unknown" : distance}${isVisited ? ", finalized" : ""}`}
+        <div className="quest-graph-scroll">
+          <div className="quest-graph" role="group" aria-label="Choose the next Dijkstra node" aria-describedby="graph-help">
+            {/* Branches and buttons use the same percentage positions. */}
+            <svg
+              className="quest-graph-edges"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              {drawnEdges.map((edge) => (
+                <line
+                  key={`${edge.from}-${edge.to}`}
+                  className={!isComplete && (edge.from === currentNodeId || edge.to === currentNodeId) ? "is-current" : ""}
+                  x1={edge.start.x}
+                  y1={edge.start.y}
+                  x2={edge.end.x}
+                  y2={edge.end.y}
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+            </svg>
+
+            {drawnEdges.map((edge) => (
+              <span
+                key={`${edge.from}-${edge.to}`}
+                className="quest-graph-weight"
+                style={{ left: `${edge.label.x}%`, top: `${edge.label.y}%` }}
+                title={`${edge.from} ↔ ${edge.to}: ${edge.weight}`}
+                aria-hidden="true"
               >
-                {node.id}: {distance === Infinity ? "∞" : distance}
-                {isVisited ? " ✓" : ""}
-              </button>
-            );
-          })}
+                {edge.weight}
+              </span>
+            ))}
+
+            {nodes.map((node) => {
+              const isVisited = visitedIds.includes(node.id);
+              const distance = distances[node.id];
+              const isCurrent = node.id === currentNodeId;
+
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  className={`quest-graph-node ${isVisited ? "is-finalized" : ""} ${isCurrent ? "is-current" : ""}`}
+                  style={{ left: `${node.x}%`, top: `${node.y}%` }}
+                  disabled={isVisited || isComplete}
+                  onClick={() => handleNodeClick(node.id)}
+                  aria-label={`Node ${node.id}, distance ${distance === Infinity ? "unknown" : distance}${node.id === "A" ? ", start" : ""}${isVisited ? ", finalized" : ""}`}
+                >
+                  <span>{node.id}</span>
+                  {node.id === "A" && <span className="quest-graph-start" aria-hidden="true">START</span>}
+                  {isVisited && <span className="quest-graph-check" aria-hidden="true">✓</span>}
+                  <span className="quest-graph-distance" aria-hidden="true">
+                    d: {distance === Infinity ? "∞" : distance}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <p
@@ -165,14 +239,17 @@ export default function Maps({ onBack }: MapsProps) {
           {feedback || "Choose A to begin."}
         </p>
 
-        {/* Keep the edge costs visible until the graph drawing is added. */}
-        <ul>
-          {edges.map((edge) => (
-            <li key={`${edge.from}-${edge.to}`}>
-              {edge.from} ↔ {edge.to}: {edge.weight}
-            </li>
-          ))}
-        </ul>
+        {/* The text list also makes every connection available to screen readers. */}
+        <details className="quest-graph-connections">
+          <summary>View connections and costs</summary>
+          <ul>
+            {edges.map((edge) => (
+              <li key={`${edge.from}-${edge.to}`}>
+                {edge.from} ↔ {edge.to}: {edge.weight}
+              </li>
+            ))}
+          </ul>
+        </details>
       </section>
     </section>
   );

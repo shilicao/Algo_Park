@@ -69,7 +69,11 @@ const questCards: QuestCard[] = [
   },
 ];
 
-export default function Quest() {
+type QuestProps = {
+  onTrainingCamp: () => void;
+};
+
+export default function Quest({ onTrainingCamp }: QuestProps) {
   const [selectedQuestId, setSelectedQuestId] = useState<string | null>(null);
   const [questStarted, setQuestStarted] = useState(false);
   const [option, setOption] = useState<QuestCategory>("sorting");
@@ -131,9 +135,15 @@ export default function Quest() {
             <h2>The Moonlit Realm</h2>
           </div>
           <ol className="quest-route">
-            <li className="quest-stop is-complete">
-              <span className="quest-stop-icon" aria-hidden="true">✓</span>
-              <span>Training Camp</span>
+            <li className="quest-stop">
+              <button
+                type="button"
+                className="quest-stop-button"
+                onClick={onTrainingCamp}
+              >
+                <span className="quest-stop-icon" aria-hidden="true">⌂</span>
+                <span>Training Camp</span>
+              </button>
             </li>
             <li className={`quest-stop ${option === "sorting" ? "is-current" : ""}`}>
               <button

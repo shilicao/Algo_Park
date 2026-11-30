@@ -738,7 +738,8 @@ function App(){
       </section>
         </>
       ) : (
-        <Quest />
+        // Return to the existing training screen without reloading the app.
+        <Quest onTrainingCamp={() => setActiveTopTab("Training")} />
       )}
     </main>
   )
