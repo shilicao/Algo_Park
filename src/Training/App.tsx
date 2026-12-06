@@ -1,6 +1,7 @@
 import "./App.css";
 import Quest from "../Challenges/Quest";
 import { useEffect, useState } from "react";
+import { getAPIStatus } from "../API/status";
 import { MapVisualizer, TreeVisualizer } from "./AlgorithmVisualizers";
 import { createAnimationFrames, type AlgorithmCategory, type AnimationFrame } from "./animation";
 
@@ -387,6 +388,15 @@ function App(){
 
   const finalMetrics = started&&frames.length > 0 && frameIndex === frames.length - 1;
   const output = frames[frames.length - 1]?.metrics ?? [];
+
+  //Backend: check the backend connection.
+  useEffect(()=> {
+    getAPIStatus().then((data)=> {
+      console.log("Backend response:", data);
+    }).catch((error:unknown)=>{
+      console.error("Backend connection failed:", error);
+    });
+  },[]);
 
   return (
     <main className = {`academy theme-${theme}`}>
