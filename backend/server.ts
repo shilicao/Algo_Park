@@ -4,6 +4,7 @@ import { db } from "./connection.js";
 import * as argon2 from "argon2";
 import { rateLimit } from "express-rate-limit";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
+import { sessionMiddleware } from "./session.js";
 
 const app = express();
 const PORT = 3001;
@@ -11,10 +12,14 @@ const PORT = 3001;
 // Allow the local Vite frontend to read API responses.
 app.use(cors({
   origin: "http://localhost:5173",
+  credentials: true,
 }));
 
 // Parse JSON sent in request bodies.
 app.use(express.json());
+
+// Load the session before any routes use it.
+app.use(sessionMiddleware);
 
 // A simple endpoint for checking whether the API is running.
 app.get("/api/health", (_req, res) => {
@@ -195,17 +200,61 @@ app.post("/api/auth/login", loginLimiter, async (req, res) => {
     }
 
     // Return account details without exposing the password hash.
+    // Generate a fresh session ID after verifying the password.
+    await new Promise<void>((resolve, reject) => {
+      req.session.regenerate((error) => {
+        if (error) reject(error);
+        else resolve();
+      });
+    });
+
+    req.session.userId = user.id;
+
+    // Confirm MySQL saved the session before reporting success.
+    await new Promise<void>((resolve, reject) => {
+      req.session.save((error) => {
+        if (error) reject(error);
+        else resolve();
+      });
+    });
+
     res.json({
-      message: "Login details verified.",
+      message: "Logged in successfully.",
       user: {
         id: user.id,
         username: user.username,
         email: user.email,
       },
-    });
+  });
   } catch (error) {
     console.error("Login failed:", error);
     res.status(500).json({ message: "Unable to log in." });
+  }
+});
+
+app.get("/api/auth/me", async (req, res) => {
+  const userId = req.session.userId;
+
+  if (!userId) {
+    res.status(401).json({ message: "You are not signed in." });
+    return;
+  }
+
+  try {
+    const [users] = await db.execute<RowDataPacket[]>(
+      "SELECT id, username, email FROM users WHERE id = ? LIMIT 1",
+      [userId]
+    );
+
+    if (!users[0]) {
+      res.status(401).json({ message: "You are not signed in." });
+      return;
+    }
+
+    res.json({ user: users[0] });
+  } catch (error) {
+    console.error("Session check failed:", error);
+    res.status(500).json({ message: "Unable to check your session." });
   }
 });
 
