@@ -258,6 +258,27 @@ app.get("/api/auth/me", async (req, res) => {
   }
 });
 
+app.post("/api/auth/logout", (req, res) => {
+  // Delete the current session from MySQL.
+  req.session.destroy((error) => {
+    if (error) {
+      console.error("Logout failed:", error);
+      res.status(500).json({ message: "Unable to log out." });
+      return;
+    }
+
+    // Clear the cookie using the same settings as session.ts.
+    res.clearCookie("park.sid", {
+      path: "/",
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    });
+
+    res.json({ message: "Logged out successfully." });
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`API running at http://localhost:${PORT}`);
 });
