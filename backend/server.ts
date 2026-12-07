@@ -1,6 +1,9 @@
 import express from "express";
 import cors from "cors";
 import { db } from "./connection.js";
+import * as argon2 from "argon2";
+import { rateLimit } from "express-rate-limit";
+import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
 const app = express();
 const PORT = 3001;
@@ -36,6 +39,173 @@ app.get("/api/health/db", async (_req, res) => {
       status: "error",
       message: "Database connection failed",
     });
+  }
+});
+
+// Allow up to 10 registration attempts per IP every 15 minutes.
+const registerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many attempts. Please try again later." },
+});
+
+app.post("/api/auth/register", registerLimiter, async (req, res) => {
+  const { username, email, password } = req.body ?? {};
+
+  // Request data needs runtime checks, even in TypeScript.
+  if (
+    typeof username !== "string" ||
+    typeof email !== "string" ||
+    typeof password !== "string"
+  ) {
+    res.status(400).json({
+      message: "Username, email, and password are required.",
+    });
+    return;
+  }
+
+  const cleanUsername = username.trim();
+  const cleanEmail = email.trim().toLowerCase();
+
+  if (cleanUsername.length < 3 || cleanUsername.length > 50) {
+    res.status(400).json({
+      message: "Username must contain 3–50 characters.",
+    });
+    return;
+  }
+
+  if (
+    cleanEmail.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)
+  ) {
+    res.status(400).json({ message: "Enter a valid email address." });
+    return;
+  }
+
+  // Keep the password exactly as entered; don't trim it.
+  if (password.length < 15 || password.length > 128) {
+    res.status(400).json({
+      message: "Password must contain 15–128 characters.",
+    });
+    return;
+  }
+
+  try {
+    // Store a salted hash instead of the original password.
+    const passwordHash = await argon2.hash(password, {
+      type: argon2.argon2id,
+      memoryCost: 19456,
+      timeCost: 2,
+      parallelism: 1,
+    });
+
+    // Placeholders keep submitted values separate from SQL commands.
+    const [result] = await db.execute<ResultSetHeader>(
+      "INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)",
+      [cleanUsername, cleanEmail, passwordHash]
+    );
+
+    res.status(201).json({
+      message: "Account created successfully.",
+      user: {
+        id: result.insertId,
+        username: cleanUsername,
+        email: cleanEmail,
+      },
+    });
+  } catch (error) {
+    // The UNIQUE constraints reject duplicate usernames or emails.
+    if (
+      error instanceof Error &&
+      "code" in error &&
+      error.code === "ER_DUP_ENTRY"
+    ) {
+      res.status(409).json({
+        message: "That username or email is already registered.",
+      });
+      return;
+    }
+
+    console.error("Registration failed:", error);
+    res.status(500).json({ message: "Unable to create account." });
+  }
+});
+
+// Describe the database row returned by the login query.
+interface LoginUser extends RowDataPacket {
+  id: number;
+  username: string;
+  email: string;
+  password_hash: string;
+}
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  message: { message: "Too many attempts. Please try again later." },
+});
+
+// Check a hash even when an email doesn't exist, keeping the work similar.
+const fallbackHash = await argon2.hash("unused-login-fallback-password", {
+  type: argon2.argon2id,
+  memoryCost: 19456,
+  timeCost: 2,
+  parallelism: 1,
+});
+
+app.post("/api/auth/login", loginLimiter, async (req, res) => {
+  const { email, password } = req.body ?? {};
+
+  if (
+    typeof email !== "string" ||
+    typeof password !== "string" ||
+    email.trim().length === 0 ||
+    email.trim().length > 254 ||
+    password.length === 0 ||
+    password.length > 128
+  ) {
+    res.status(400).json({ message: "Enter your email and password." });
+    return;
+  }
+
+  const cleanEmail = email.trim().toLowerCase();
+
+  try {
+    const [users] = await db.execute<LoginUser[]>(
+      "SELECT id, username, email, password_hash FROM users WHERE email = ? LIMIT 1",
+      [cleanEmail]
+    );
+
+    const user = users[0];
+
+    // Argon2 checks the submitted password against the stored hash.
+    const passwordMatches = await argon2.verify(
+      user?.password_hash ?? fallbackHash,
+      password
+    );
+
+    if (!user || !passwordMatches) {
+      res.status(401).json({ message: "Invalid email or password." });
+      return;
+    }
+
+    // Return account details without exposing the password hash.
+    res.json({
+      message: "Login details verified.",
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    console.error("Login failed:", error);
+    res.status(500).json({ message: "Unable to log in." });
   }
 });
 
