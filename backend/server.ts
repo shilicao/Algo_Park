@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { db } from "./connection.js";
 
 const app = express();
 const PORT = 3001;
@@ -18,6 +19,24 @@ app.get("/api/health", (_req, res) => {
     status: "ok",
     message: "Algo Academy API is running",
   });
+});
+// Check login credentials and permission to read the users table.
+app.get("/api/health/db", async (_req, res) => {
+  try {
+    await db.execute("SELECT id FROM users LIMIT 1");
+
+    res.json({
+      status: "ok",
+      message: "Database connection is working",
+    });
+  } catch (error) {
+    console.error("Database check failed:", error);
+
+    res.status(503).json({
+      status: "error",
+      message: "Database connection failed",
+    });
+  }
 });
 
 app.listen(PORT, () => {

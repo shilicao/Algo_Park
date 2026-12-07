@@ -25,3 +25,8 @@ dist-ssr
 
 #Documentation
 DEV_NOTE.md
+
+# Local credentials
+.env
+.env.*
+!.env.example
