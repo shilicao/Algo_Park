@@ -125,16 +125,13 @@ export default function Account() {
       )}
       {logoutError && <p className="account-error" role="alert">{logoutError}</p>}
 
-      {/* A native modal handles focus trapping, Escape, and returning focus. */}
+      {/* The full-screen dialog keeps focus inside the form and supports Escape. */}
       <dialog
         className="auth-dialog"
         ref={dialog}
         aria-labelledby={`${fieldId}-title`}
         aria-describedby={`${fieldId}-intro`}
         onClose={() => { setPassword(""); setShowPassword(false); }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) dialog.current?.close();
-        }}
       >
         <div className="auth-card">
           <span className="auth-emblem" aria-hidden="true">
@@ -177,10 +174,13 @@ export default function Account() {
               </div>
               {error && <p className="auth-message is-error" role="alert">{error}</p>}
               {notice && <p className="auth-message is-success" role="status">{notice}</p>}
-              <button className="auth-submit" type="submit">
-                {busy ? (isRegistering ? "Creating account…" : "Signing in…") : (isRegistering ? "Create account" : "Continue your journey")}
-                {!busy && <span aria-hidden="true">→</span>}
-              </button>
+              {/* Keep the glow outside the clipped gold button. */}
+              <div className="auth-submit-frame">
+                <button className="auth-submit" type="submit">
+                  {busy ? (isRegistering ? "Creating account…" : "Signing in…") : (isRegistering ? "Create account" : "Continue your journey")}
+                  {!busy && <span aria-hidden="true">→</span>}
+                </button>
+              </div>
             </fieldset>
           </form>
           <button className="auth-guest" type="button" onClick={() => dialog.current?.close()}>Continue as guest <span aria-hidden="true">↗</span></button>

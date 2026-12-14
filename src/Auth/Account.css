@@ -54,23 +54,46 @@
 .account-logout:hover { color: #fff0c0; }
 .account-error { position: absolute; z-index: 5; top: 100%; right: 0; width: 230px; padding: 10px; border: 1px solid #ad6275; border-radius: 7px; background: #261a30; color: #ffcfda; font-size: 12px; line-height: 1.5; }
 
-/* The modal uses the existing castle background instead of a second page. */
+/* Cover the workspace with the forest while keeping the dialog's keyboard support. */
 .auth-dialog {
-  width: min(440px, calc(100vw - 32px));
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
   max-width: none;
-  max-height: calc(100dvh - 32px);
-  margin: auto;
-  padding: 22px 0 0;
+  max-height: none;
+  margin: 0;
+  padding: 44px 20px;
   border: 0;
   overflow-y: auto;
-  background: transparent;
+  background:
+    linear-gradient(rgba(3, 8, 24, 0.15), rgba(3, 8, 24, 0.4)),
+    url("/forest-gateway.png") center / cover no-repeat;
   color: var(--auth-text);
   font: inherit;
   scrollbar-width: thin;
 }
 
-.auth-dialog::backdrop { background: #03081bba; backdrop-filter: blur(4px); }
-.auth-card { position: relative; padding: 36px 34px 24px; border: 1px solid var(--auth-line); border-radius: 14px; background: radial-gradient(ellipse at 50% 0, #35426b40, transparent 55%), var(--auth-panel); box-shadow: inset 0 0 0 5px #a4864d0d, 0 20px 60px #02071980; }
+/* Setting display only on [open] keeps the closed dialog hidden. */
+.auth-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-dialog::backdrop { background: #050b1c; backdrop-filter: none; }
+.auth-card {
+  position: relative;
+  width: min(440px, 100%);
+  /* Auto margins center the card; a short screen can still scroll to every field. */
+  margin: auto;
+  flex-shrink: 0;
+  padding: 36px 34px 24px;
+  border: 1px solid var(--auth-line);
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 0, #35426b40, transparent 55%), var(--auth-panel);
+  box-shadow: inset 0 0 0 5px #a4864d0d, 0 20px 60px #02071980;
+}
 .auth-card::before { content: ""; position: absolute; inset: 7px; border: 1px solid #a4864d33; border-radius: 9px; pointer-events: none; }
 .auth-emblem { position: absolute; top: -21px; left: 50%; display: grid; place-items: center; width: 44px; height: 42px; transform: translateX(-50%); border: 1px solid var(--auth-line); border-radius: 12px; background: var(--auth-panel); color: var(--auth-gold); }
 .auth-emblem svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -79,10 +102,11 @@
 .auth-eyebrow { margin: 0 0 10px; color: var(--auth-cyan); font-size: 10px; font-weight: 700; letter-spacing: 0.15em; }
 .auth-card h1 { margin: 0; padding-right: 8px; color: var(--auth-text); font: 700 27px/1.2 Georgia, serif; }
 .auth-intro { margin: 10px 0 22px; color: var(--auth-muted); font-size: 13px; line-height: 1.6; }
-.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 22px; padding: 4px; border: 1px solid #8498c12e; border-radius: 9px; background: var(--auth-input); }
-.auth-tabs button { min-height: 35px; border: 0; border-radius: 6px; background: transparent; color: var(--auth-muted); font-size: 12px; cursor: pointer; }
-.auth-tabs button[aria-pressed="true"] { background: #6a86c42b; color: var(--auth-gold); box-shadow: inset 0 -2px #b59960; }
-.auth-tabs button:hover { color: var(--auth-text); }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 22px; padding: 4px; border: 1px solid #8498c12e; border-radius: 4px; background: var(--auth-input); }
+/* Serif labels and a gold selected edge give the tabs the same fantasy style. */
+.auth-tabs button { min-height: 39px; padding: 7px 4px; border: 1px solid transparent; border-radius: 2px; background: transparent; color: var(--auth-muted); font: 600 12px Georgia, serif; letter-spacing: 0.03em; cursor: pointer; transition: color 150ms ease, background 150ms ease, border-color 150ms ease; }
+.auth-tabs button[aria-pressed="true"] { border-color: var(--auth-line); background: linear-gradient(180deg, color-mix(in srgb, var(--auth-panel), #7767b7 22%), var(--auth-panel)); color: var(--auth-gold); box-shadow: inset 0 0 0 1px #d2af681a; }
+.auth-tabs button:hover:not(:disabled) { color: var(--auth-text); background-color: #819bcc14; }
 .auth-card fieldset { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .auth-field { display: grid; gap: 7px; }
 .auth-field label { color: var(--auth-text); font-size: 12px; font-weight: 600; }
@@ -97,8 +121,56 @@
 .auth-message { margin: 0; padding: 10px 12px; border: 1px solid; border-radius: 7px; font-size: 12px; line-height: 1.6; }
 .auth-message.is-error { color: #ffd4df; border-color: #b5677e80; background: #97354d26; }
 .auth-message.is-success { color: #c2f3db; border-color: #66be9680; background: #367e5c26; }
-.auth-submit { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 46px; margin-top: 3px; padding: 10px 14px; border: 1px solid #f2d79a; border-radius: 7px; background: linear-gradient(110deg, #f4dca5, #c69c53); color: #1b2237; font-size: 13px; font-weight: 750; cursor: pointer; box-shadow: 0 3px 16px #caa45e1c; }
-.auth-submit:hover { filter: brightness(1.08); }
+/* The wrapper holds the glow and focus ring outside the button's clipped corners. */
+.auth-submit-frame {
+  margin-top: 3px;
+  filter: drop-shadow(0 3px 7px #caa45e30);
+  transition: filter 160ms ease;
+}
+.auth-submit-frame:has(.auth-submit:hover:enabled) {
+  filter: drop-shadow(0 0 10px #e2ba6f70);
+}
+.auth-submit-frame:focus-within {
+  outline: 2px solid var(--auth-cyan);
+  outline-offset: 4px;
+}
+.auth-submit {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 0;
+  /* The outer gradient stays visible as a beveled gold rim. */
+  background: linear-gradient(180deg, #fff0bd, #d9b36d 48%, #8d632e);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  color: #17213b;
+  font: 700 13px Georgia, serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+.auth-submit::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  clip-path: inherit;
+  /* This smaller face leaves the outer rim showing without another image. */
+  background: linear-gradient(180deg, #f4dfa6, #d5ad62 55%, #bb8d46);
+  box-shadow: inset 0 1px #fff4ca, inset 0 -2px #79502466;
+  pointer-events: none;
+}
+.auth-submit:hover:not(:disabled) { transform: translateY(-1px); }
+.auth-submit:hover:not(:disabled)::before { background: linear-gradient(180deg, #fff0c5, #e4bf77 55%, #cba058); }
+.auth-submit:active:not(:disabled) { transform: translateY(1px); }
+.auth-submit:active:not(:disabled)::before { box-shadow: inset 0 2px 5px #5e3d3270; }
 .auth-submit span { font-size: 19px; line-height: 1; }
 .auth-guest { display: block; width: 100%; margin-top: 19px; padding: 8px 0; border: 0; background: transparent; color: var(--auth-muted); font-size: 12px; cursor: pointer; }
 .auth-guest:hover { color: var(--auth-gold); }
@@ -109,7 +181,6 @@
 .theme-light .account-controls { --auth-panel: #f5f3ed; --auth-input: #fff; --auth-text: #202b45; --auth-muted: #52617c; --auth-gold: #795419; --auth-line: #a08048; --auth-cyan: #14638a; }
 .theme-light .auth-message.is-error { color: #8a203a; background: #fff0f3; }
 .theme-light .auth-message.is-success { color: #1b6248; background: #e8f6ed; }
-.theme-light .auth-submit { border-color: #b68a44; }
 
 @media (max-width: 500px) {
   .account-button { width: 36px; min-height: 36px; justify-content: center; padding: 7px; }
@@ -128,5 +199,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .account-controls button { transition: none; }
+  .account-controls button, .auth-submit-frame { transition: none; }
+  .auth-submit:hover:not(:disabled), .auth-submit:active:not(:disabled) { transform: none; }
 }
